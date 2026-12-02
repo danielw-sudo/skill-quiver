@@ -1,0 +1,101 @@
+name: quiver
+
+# Quality and security gates for the skill library.
+#   check      — CLI tests, index freshness (quiver build --check), frontmatter rules (quiver lint)
+#   skill-scan — NVIDIA SkillSpector on changed skills; score > 50 fails, 26–50 is flagged for review
+# Run "Actions → quiver → Run workflow" with scope=all for a full-library scan.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Which skills to scan
+        type: choice
+        options: [all, changed]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quiver-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 18 }
+          - { os: ubuntu-latest, node: 24 }
+          - { os: windows-latest, node: 24 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: CLI tests
+        working-directory: cli
+        run: npm test
+      - name: Index is up to date
+        run: node cli/bin/quiver.js build --check
+      - name: Frontmatter rules (new errors fail; legacy ones are in lint-baseline.json)
+        run: node cli/bin/quiver.js lint
+
+  skill-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+
+      - name: Find changed files
+        env:
+          EVENT: ${{ github.event_name }}
+          SCOPE: ${{ inputs.scope }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$SCOPE" = "all" ]; then
+            echo "mode=--all" >> "$GITHUB_ENV"; exit 0
+          fi
+          if [ "$EVENT" = "pull_request" ]; then
+            git diff --name-only "$BASE" "$SHA" > changed.txt
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --name-only "$BEFORE" "$SHA" > changed.txt
+          else
+            git diff-tree --no-commit-id --name-only -r "$SHA" > changed.txt
+          fi
+          echo "Changed files:"; cat changed.txt
+          echo "mode=--changed changed.txt" >> "$GITHUB_ENV"
+
+      - name: Install SkillSpector v2.13.7 (pinned commit)
+        run: |
+          uv tool install --python 3.13 \
+            "git+https://github.com/NVIDIA/skillspector.git@c323ad4c43e3c8f2de051572cc25b2711d11e648"
+          skillspector --help > /dev/null
+
+      - name: Scan skills
+        env:
+          # LLM-assisted mode only for trusted events, and only if the secret exists.
+          ANTHROPIC_API_KEY: ${{ github.event_name != 'pull_request' && secrets.ANTHROPIC_API_KEY || '' }}
+        run: node .github/scripts/skill-scan.js $mode
+
+      - name: Upload scan reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skill-scan-reports
+          path: scan-reports/
+          if-no-files-found: ignore
