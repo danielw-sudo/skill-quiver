@@ -1,0 +1,777 @@
+{
+  "code/codebase-inspection": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/github-auth": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/github-issues": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/github-pr-workflow": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/github-repo-management": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/jupyter-live-kernel": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/node-inspect-debugger": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/patterns/api": [
+    "name-mismatch"
+  ],
+  "code/patterns/backend": [
+    "name-mismatch"
+  ],
+  "code/patterns/bun": [
+    "name-mismatch"
+  ],
+  "code/patterns/frontend": [
+    "name-mismatch"
+  ],
+  "code/patterns/postgres": [
+    "name-mismatch"
+  ],
+  "code/patterns/standards": [
+    "name-mismatch"
+  ],
+  "code/python-debugpy": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/tools/db-migrate": [
+    "name-mismatch"
+  ],
+  "code/tools/extract": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "code/tools/fe-dev": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger",
+    "name-mismatch"
+  ],
+  "code/tools/harden": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "code/tools/mcp-server": [
+    "name-mismatch"
+  ],
+  "code/tools/mcporter": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/tools/native-mcp": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "code/tools/optimize": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/core/architecture-diagram": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "design/core/claude-design": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "design/core/design-md": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "design/core/excalidraw": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "design/core/fe-design": [
+    "missing-category",
+    "missing-model",
+    "missing-source"
+  ],
+  "design/core/fireworks-tech-graph": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "design/core/impeccable": [
+    "missing-category",
+    "missing-model",
+    "missing-source"
+  ],
+  "design/core/popular-web-designs": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "design/quality/audit": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/quality/critique": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/quality/norm": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/quality/onboard": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/quality/overdrive": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/quality/polish": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/quality/quieter": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/quality/typeset": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/verbs/adapt": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/verbs/animate": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/verbs/arrange": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/verbs/bolder": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/verbs/clarify": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/verbs/colorize": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/verbs/delight": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/verbs/distill": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "design/verbs/sketch": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/airtable": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/article-pipeline": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/ascii-art": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/ascii-video": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/baoyu-comic": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/baoyu-infographic": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/comfyui": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/docx": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "domain/gif-search": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/google-workspace": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/himalaya": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/linear": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/manim-video": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/maps": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/nano-pdf": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/notion": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/ocr-and-documents": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/p5js": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/pdf": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "domain/pixel-art": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/powerpoint": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/pptx": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "domain/pretext": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/shader": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "domain/songwriting": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "domain/spotify": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/teams-meeting": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "domain/touchdesigner": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "domain/vids-pipeline": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "domain/xlsx": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-trigger"
+  ],
+  "domain/youtube-content": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/audiocraft": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "mlops/axolotl": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/clip": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/dspy": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/gguf": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "mlops/grpo-rl-training": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/guidance": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/huggingface-hub": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/llama-cpp": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/lm-evaluation-harness": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "mlops/modal": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "mlops/obliteratus": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/outlines": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/peft": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "mlops/pytorch-fsdp": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/segment-anything": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "mlops/stable-diffusion": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "mlops/trl-fine-tuning": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "mlops/unsloth": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/vllm": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "mlops/weights-and-biases": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "mlops/whisper": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "ops/maintain": [
+    "invalid-type"
+  ],
+  "ops/retro": [
+    "invalid-type"
+  ],
+  "ops/session-distill": [
+    "invalid-type"
+  ],
+  "ops/system-crontab-manager": [
+    "invalid-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "ops/vps-audit": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "ops/webhook-subscriptions": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "plan/plan": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "plan/search-first": [
+    "missing-trigger"
+  ],
+  "prompt/arxiv": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/baoyu-article-illustrator": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/blogwatcher": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/creative-ideation": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type",
+    "name-mismatch"
+  ],
+  "prompt/humanizer": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/last30days": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/polymarket": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/prompt-engineer": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/prompt-tune": [
+    "missing-category",
+    "missing-model",
+    "missing-source"
+  ],
+  "prompt/reddit-community-builder": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/research": [
+    "missing-trigger"
+  ],
+  "prompt/seo-specialist": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/story-hooks": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/twitter-engager": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/xiaohongshu-specialist": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/xitter": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "prompt/xurl": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "review/github-code-review": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "missing-type"
+  ],
+  "review/reviewer": [
+    "missing-model",
+    "missing-source",
+    "name-mismatch"
+  ],
+  "review/sec-review": [
+    "missing-trigger"
+  ],
+  "review/sec-scan": [
+    "missing-trigger"
+  ],
+  "ship/devops": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "name-mismatch"
+  ],
+  "system/ctx-audit": [
+    "missing-trigger"
+  ],
+  "system/ctx-budget": [
+    "missing-trigger"
+  ],
+  "system/stocktake": [
+    "missing-trigger"
+  ],
+  "test/a11y-audit": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "name-mismatch"
+  ],
+  "test/api-tester": [
+    "missing-category",
+    "missing-model",
+    "missing-source",
+    "name-mismatch"
+  ],
+  "test/e2e-testing": [
+    "missing-trigger"
+  ],
+  "test/tdd-workflow": [
+    "missing-trigger"
+  ],
+  "test/verify": [
+    "missing-trigger"
+  ]
+}

@@ -96,17 +96,18 @@ function buildSpawn(command, args, { env = process.env, platformIsWin = isWin } 
 }
 
 // Run a command; write `input` (if given) to its stdin. Resolves on exit 0.
-function runCommand(command, args, { input, stdout = 'inherit', stderr = 'inherit' } = {}) {
+function runCommand(command, args, { input, stdout = 'inherit', stderr = 'inherit', env = process.env } = {}) {
   return new Promise((resolve, reject) => {
     let spec;
     try {
-      spec = buildSpawn(command, args);
+      spec = buildSpawn(command, args, { env });
     } catch (err) {
       reject(err);
       return;
     }
     const child = spawn(spec.file, spec.args, {
       ...spec.options,
+      env,
       stdio: [input === undefined ? 'inherit' : 'pipe', stdout, stderr],
     });
     child.on('error', reject);

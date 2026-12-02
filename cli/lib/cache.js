@@ -61,9 +61,14 @@ function getCachePath() {
   return CACHE_DIR;
 }
 
+// Drop cached skill bodies so they are re-fetched against the new index.
+function clearSkills() {
+  fs.rmSync(SKILLS_DIR, { recursive: true, force: true });
+}
+
 module.exports = {
   readIndex, writeIndex,
   readSkill, writeSkill,
   readReference, writeReference,
-  getCachePath, ensureDir
+  getCachePath, ensureDir, clearSkills
 };
