@@ -31,6 +31,11 @@
       "reason": "False positive. analysis-evasion hits are scanner parse limits on references; unpinned npx serve / npx fxhash are ordinary dev tooling.",
       "reviewed_at": "2026-12-02"
     },
+    "domain/translate": {
+      "max_score": 58,
+      "reason": "False positive after markdown-it 14.3.3 fix. analysis-evasion hits are scanner parse limits on scripts/main.ts and chunk.ts (markdown chunking only, reviewed); unpinned npx -y bun runs the bundled scripts; provider choice is the user's.",
+      "reviewed_at": "2026-12-02"
+    },
     "mlops/segment-anything": {
       "max_score": 67,
       "reason": "False positive. The hidden comments are ascii-guard linter directives; pip install git+https is the upstream install method.",
