@@ -5,30 +5,6 @@
     "missing-source",
     "missing-type"
   ],
-  "code/github-auth": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
-  "code/github-issues": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
-  "code/github-pr-workflow": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
-  "code/github-repo-management": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
   "code/jupyter-live-kernel": [
     "missing-category",
     "missing-model",
@@ -262,12 +238,6 @@
     "missing-source",
     "missing-type"
   ],
-  "domain/article-pipeline": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
   "domain/ascii-art": [
     "missing-category",
     "missing-model",
@@ -376,12 +346,6 @@
     "missing-source",
     "missing-type"
   ],
-  "domain/powerpoint": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
   "domain/pptx": [
     "missing-category",
     "missing-model",
@@ -426,12 +390,6 @@
     "missing-source",
     "missing-type",
     "name-mismatch"
-  ],
-  "domain/vids-pipeline": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
   ],
   "domain/xlsx": [
     "missing-category",
@@ -594,12 +552,6 @@
   ],
   "ops/session-distill": [
     "invalid-type"
-  ],
-  "ops/system-crontab-manager": [
-    "invalid-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
   ],
   "ops/vps-audit": [
     "missing-category",

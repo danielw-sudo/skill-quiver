@@ -19,10 +19,6 @@ Machine-readable index of all skills. Use for routing, search, and install decis
 | coding-standards | reference | heavy | code/patterns/standards/ | Universal coding standards, best practices, and patterns for TypeScript, JavaScr… |
 | database-migrations | reference | heavy | code/tools/db-migrate/ | Database migration best practices for schema changes, data migrations, rollbacks… |
 | frontend-patterns | reference | heavy | code/patterns/frontend/ | Frontend development patterns for React, Next.js, state management, performance … |
-| github-auth | reference | standard | code/github-auth/ | GitHub auth setup: HTTPS tokens, SSH keys, gh CLI login. |
-| github-issues | reference | heavy | code/github-issues/ | Create, triage, label, assign GitHub issues via gh or REST. |
-| github-pr-workflow | reference | heavy | code/github-pr-workflow/ | GitHub PR lifecycle: branch, commit, open, CI, merge. |
-| github-repo-management | reference | heavy | code/github-repo-management/ | Clone/create/fork repos; manage remotes, releases. |
 | jupyter-live-kernel | reference | standard | code/jupyter-live-kernel/ | Iterative Python via live Jupyter kernel (hamelnb). |
 | mcp-server-patterns | reference | light | code/tools/mcp-server/ | Build MCP servers with Node/TypeScript SDK — tools, resources, prompts, Zod vali… |
 | node-inspect-debugger | reference | heavy | code/node-inspect-debugger/ | Debug Node.js via --inspect + Chrome DevTools Protocol CLI. |
@@ -86,18 +82,11 @@ Machine-readable index of all skills. Use for routing, search, and install decis
 | distill | execution | standard | design/verbs/distill/ | Strip designs to their essence by removing unnecessary complexity. Great design … |
 | sketch | reference | standard | design/verbs/sketch/ | Throwaway HTML mockups: 2-3 design variants to compare. |
 
-## devops/
-
-| Name | Type | Weight | Path | Description |
-|------|------|--------|------|-------------|
-| system-crontab-manager | reference | standard | ops/system-crontab-manager/ | Manage system-level cron jobs for the default user using the `crontab` command. … |
-
 ## domain/
 
 | Name | Type | Weight | Path | Description |
 |------|------|--------|------|-------------|
 | airtable | reference | standard | domain/airtable/ | Airtable REST API via curl. Records CRUD, filters, upserts. |
-| article-pipeline | reference | standard | domain/article-pipeline/ | Run the article writing pipeline via runner.sh — research, draft, diagrams, and … |
 | ascii-art | reference | heavy | domain/ascii-art/ | ASCII art: pyfiglet, cowsay, boxes, image-to-ascii. |
 | ascii-video | reference | standard | domain/ascii-video/ | ASCII video: convert video/audio to colored ASCII MP4/GIF. |
 | baoyu-comic | reference | standard | domain/baoyu-comic/ | Knowledge comics (知识漫画): educational, biography, tutorial. |
@@ -117,7 +106,6 @@ Machine-readable index of all skills. Use for routing, search, and install decis
 | p5js | reference | heavy | domain/p5js/ | p5.js sketches: gen art, shaders, interactive, 3D. |
 | pdf | execution | standard | domain/pdf/ | Use this skill when visual quality and design identity matter for a PDF. CREATE … |
 | pixel-art | reference | standard | domain/pixel-art/ | Pixel art w/ era palettes (NES, Game Boy, PICO-8). |
-| powerpoint | reference | standard | domain/powerpoint/ | Create, read, edit .pptx decks, slides, notes, templates. |
 | pptx | execution | heavy | domain/pptx/ | Generate, edit, and read PowerPoint presentations. Create from scratch with Pptx… |
 | pretext | reference | standard | domain/pretext/ | Use when building creative browser demos with @chenglou/pretext — DOM-free text … |
 | shader | execution | heavy | domain/shader/ | Comprehensive GLSL shader techniques for creating stunning visual effects — ray … |
@@ -126,7 +114,6 @@ Machine-readable index of all skills. Use for routing, search, and install decis
 | teams-meeting-pipeline | reference | standard | domain/teams-meeting/ | Operate the Teams meeting summary pipeline via Hermes CLI — summarize meetings, … |
 | touchdesigner-mcp | reference | heavy | domain/touchdesigner/ | Control a running TouchDesigner instance via twozero MCP — create operators, set… |
 | translate | execution | heavy | domain/translate/ | Translate articles and documents between languages with quick, normal, or refine… |
-| vids-pipeline | reference | light | domain/vids-pipeline/ | 4-phase HITL video pipeline. Always use terminal() to run runner.sh. Never run r… |
 | xlsx | execution | standard | domain/xlsx/ | Open, create, read, analyze, edit, or validate Excel/spreadsheet files (.xlsx, .… |
 | youtube-content | reference | light | domain/youtube-content/ | YouTube transcripts to summaries, threads, blogs. |
 

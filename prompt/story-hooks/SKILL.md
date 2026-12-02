@@ -8,7 +8,7 @@ metadata:
   hermes:
     tags: [content, storytelling, hooks, history, social-media, ideas]
     category: creative
-    related_skills: [article-pipeline, humanizer, ideation]
+    related_skills: [humanizer, ideation]
 ---
 
 # Story Hooks — Find Shareable Angles

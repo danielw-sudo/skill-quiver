@@ -32,62 +32,6 @@
     "install": "cp $QUIVER_PATH/code/codebase-inspection/SKILL.md .claude/skills/codebase-inspection/SKILL.md"
   },
   {
-    "id": "code/github-auth",
-    "name": "github-auth",
-    "type": "reference",
-    "category": "code",
-    "description": "GitHub auth setup: HTTPS tokens, SSH keys, gh CLI login.",
-    "weight": "standard",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "code/github-auth/",
-    "install": "cp $QUIVER_PATH/code/github-auth/SKILL.md .claude/skills/github-auth/SKILL.md"
-  },
-  {
-    "id": "code/github-issues",
-    "name": "github-issues",
-    "type": "reference",
-    "category": "code",
-    "description": "Create, triage, label, assign GitHub issues via gh or REST.",
-    "weight": "heavy",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "code/github-issues/",
-    "install": "cp $QUIVER_PATH/code/github-issues/SKILL.md .claude/skills/github-issues/SKILL.md"
-  },
-  {
-    "id": "code/github-pr-workflow",
-    "name": "github-pr-workflow",
-    "type": "reference",
-    "category": "code",
-    "description": "GitHub PR lifecycle: branch, commit, open, CI, merge.",
-    "weight": "heavy",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "code/github-pr-workflow/",
-    "install": "cp $QUIVER_PATH/code/github-pr-workflow/SKILL.md .claude/skills/github-pr-workflow/SKILL.md"
-  },
-  {
-    "id": "code/github-repo-management",
-    "name": "github-repo-management",
-    "type": "reference",
-    "category": "code",
-    "description": "Clone/create/fork repos; manage remotes, releases.",
-    "weight": "heavy",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "code/github-repo-management/",
-    "install": "cp $QUIVER_PATH/code/github-repo-management/SKILL.md .claude/skills/github-repo-management/SKILL.md"
-  },
-  {
     "id": "code/jupyter-live-kernel",
     "name": "jupyter-live-kernel",
     "type": "reference",
@@ -790,20 +734,6 @@
     "install": "cp $QUIVER_PATH/domain/airtable/SKILL.md .claude/skills/airtable/SKILL.md"
   },
   {
-    "id": "domain/article-pipeline",
-    "name": "article-pipeline",
-    "type": "reference",
-    "category": "domain",
-    "description": "Run the article writing pipeline via runner.sh — research, draft, diagrams, and Payload CMS publish.",
-    "weight": "standard",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/article-pipeline/",
-    "install": "cp $QUIVER_PATH/domain/article-pipeline/SKILL.md .claude/skills/article-pipeline/SKILL.md"
-  },
-  {
     "id": "domain/ascii-art",
     "name": "ascii-art",
     "type": "reference",
@@ -1072,20 +1002,6 @@
     "install": "cp $QUIVER_PATH/domain/pixel-art/SKILL.md .claude/skills/pixel-art/SKILL.md"
   },
   {
-    "id": "domain/powerpoint",
-    "name": "powerpoint",
-    "type": "reference",
-    "category": "domain",
-    "description": "Create, read, edit .pptx decks, slides, notes, templates.",
-    "weight": "standard",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/powerpoint/",
-    "install": "cp $QUIVER_PATH/domain/powerpoint/SKILL.md .claude/skills/powerpoint/SKILL.md"
-  },
-  {
     "id": "domain/pptx",
     "name": "pptx",
     "type": "execution",
@@ -1196,20 +1112,6 @@
     "model_tested": "claude-sonnet-4-6",
     "path": "domain/translate/",
     "install": "cp $QUIVER_PATH/domain/translate/SKILL.md .claude/skills/translate/SKILL.md"
-  },
-  {
-    "id": "domain/vids-pipeline",
-    "name": "vids-pipeline",
-    "type": "reference",
-    "category": "domain",
-    "description": "4-phase HITL video pipeline. Always use terminal() to run runner.sh. Never run raw python3 commands. Never message agent inboxes.",
-    "weight": "light",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/vids-pipeline/",
-    "install": "cp $QUIVER_PATH/domain/vids-pipeline/SKILL.md .claude/skills/vids-pipeline/SKILL.md"
   },
   {
     "id": "domain/xlsx",
@@ -1684,20 +1586,6 @@
     "model_tested": "claude-sonnet-4-6",
     "path": "ops/subagent-driven-development/",
     "install": "cp $QUIVER_PATH/ops/subagent-driven-development/SKILL.md .claude/skills/subagent-driven-development/SKILL.md"
-  },
-  {
-    "id": "ops/system-crontab-manager",
-    "name": "system-crontab-manager",
-    "type": "reference",
-    "category": "devops",
-    "description": "Manage system-level cron jobs for the default user using the `crontab` command. Use for adding, listing, and removing scheduled tasks that are managed by the OS, not the agent's internal cron tool.",
-    "weight": "standard",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "ops/system-crontab-manager/",
-    "install": "cp $QUIVER_PATH/ops/system-crontab-manager/SKILL.md .claude/skills/system-crontab-manager/SKILL.md"
   },
   {
     "id": "ops/vps-audit",

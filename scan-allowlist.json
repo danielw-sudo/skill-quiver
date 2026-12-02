@@ -21,19 +21,9 @@
       "reason": "False positive. The hidden comments are ascii-guard linter directives; pip install git+https is the upstream install method.",
       "reviewed_at": "2026-12-01"
     },
-    "code/github-auth": {
-      "max_score": 60,
-      "reason": "Expected. An auth-setup skill has to reference tokens, ~/.git-credentials, SSH keys and .env.",
-      "reviewed_at": "2026-12-01"
-    },
     "review/skill-scan": {
       "max_score": 56,
       "reason": "False positive. 'cyanide' appears in a security-review skill's list of attack patterns to detect.",
-      "reviewed_at": "2026-12-01"
-    },
-    "code/github-repo-management": {
-      "max_score": 51,
-      "reason": "Expected. Repo-management instructions reference .env and SSH keys for authentication.",
       "reviewed_at": "2026-12-01"
     }
   }
