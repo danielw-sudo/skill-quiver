@@ -406,6 +406,11 @@ comfy launch -- --listen 0.0.0.0 --port 8190    # LAN-accessible custom port
 curl -s http://127.0.0.1:8188/system_stats      # health check
 ```
 
+> **`--listen 0.0.0.0` exposes an unauthenticated server.** Anyone who can reach the port
+> can queue workflows, upload files and install custom nodes (arbitrary code). Only use it
+> on a trusted network, behind a firewall or authenticating reverse proxy, and only when
+> the user asks for LAN access.
+
 ---
 
 ### Path E: Manual Install (Advanced / Unsupported Hardware)

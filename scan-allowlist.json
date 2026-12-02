@@ -6,6 +6,31 @@
       "reason": "False positive. '<!-- SYSTEM_BOUNDARY -->' is a placeholder in an SVG use-case template; the rm lines only delete the skill's own /tmp test PNGs; --no-validate is its own CLI flag.",
       "reviewed_at": "2026-12-01"
     },
+    "domain/ascii-video": {
+      "max_score": 53,
+      "reason": "False positive. analysis-evasion hits are scanner parse limits on references/effects.md and architecture.md; the POST to api.elevenlabs.io is the skill's own text-to-speech step.",
+      "reviewed_at": "2026-12-02"
+    },
+    "domain/baoyu-comic": {
+      "max_score": 54,
+      "reason": "False positive. \"Prompt leakage\" is a table showing the user its image prompts for review; YARA hits are wuxia/action style-guide words (qi, energy glow); npx -y bun runs the bundled scripts.",
+      "reviewed_at": "2026-12-02"
+    },
+    "domain/baoyu-infographic": {
+      "max_score": 51,
+      "reason": "False positive. \"Tool misuse\" flags its confirm-before-generating gate and option table.",
+      "reviewed_at": "2026-12-02"
+    },
+    "domain/comfyui": {
+      "max_score": 100,
+      "reason": "Owner accepted 2026-12-02. auto_fix_deps strips HF/Civitai tokens from the env (flagged backwards as harvesting); pip extra-index is the official PyTorch index; curl targets localhost; test checks /etc/passwd is blocked; unpinned uvx comfy-cli. At 100 this entry no longer gates future changes.",
+      "reviewed_at": "2026-12-02"
+    },
+    "domain/p5js": {
+      "max_score": 56,
+      "reason": "False positive. analysis-evasion hits are scanner parse limits on references; unpinned npx serve / npx fxhash are ordinary dev tooling.",
+      "reviewed_at": "2026-12-02"
+    },
     "mlops/segment-anything": {
       "max_score": 67,
       "reason": "False positive. The hidden comments are ascii-guard linter directives; pip install git+https is the upstream install method.",
