@@ -17,8 +17,8 @@ metadata:
 
 Talk to Notion two ways. Same integration token works for both — pick by what's available.
 
-◆ **`ntn` CLI** — Notion's official CLI. Shorter syntax, one-line file uploads, required for Workers. macOS + Linux only as of May 2026 (Windows support "coming soon"). **Default when installed.**
-◆ **HTTP + curl** — works everywhere including Windows. **Default fallback** when `ntn` isn't installed.
+◆ **`ntn` CLI** — Notion's official CLI. Shorter syntax, one-line file uploads, required for Workers. Runs on macOS, Linux and Windows; available on all Notion plans (deploying Workers needs Business or Enterprise). **Default when installed.**
+◆ **HTTP + curl** — works anywhere curl does. **Default fallback** when `ntn` isn't installed.
 
 ## Setup
 
@@ -32,7 +32,9 @@ Talk to Notion two ways. Same integration token works for both — pick by what'
    ```
 4. **Share target pages/databases with the integration** in Notion: page menu `...` → `Connect to` → your integration name. Without this, the API returns 404 for that page even though it exists.
 
-### 2. Install `ntn` (preferred path on macOS / Linux)
+### 2. Install `ntn` (preferred path)
+
+Windows (x64): `winget install Notion.ntn`, or the npm command below.
 
 ```bash
 # Recommended: npm (needs Node 22+, npm 10+), a versioned package from the npm registry
@@ -67,13 +69,11 @@ else
 fi
 ```
 
-Windows users: skip step 2 entirely until native `ntn` ships — Path B works fine. If you want CLI ergonomics now, install `ntn` inside WSL2.
-
 ## API Basics
 
 `Notion-Version: 2025-09-03` is required on all HTTP requests. `ntn` handles this for you. In this version, what users call "databases" are called **data sources** in the API.
 
-## Path A — `ntn` CLI (preferred, macOS / Linux)
+## Path A — `ntn` CLI (preferred)
 
 ### Raw API calls (shorthand for curl)
 ```bash
@@ -155,7 +155,7 @@ Compare to the 3-step HTTP flow (create upload → PUT bytes → reference).
 | `NOTION_KEYRING=0` | File-based creds at `~/.config/notion/auth.json` instead of OS keychain |
 | `NOTION_WORKSPACE_ID` | Skip the workspace picker prompt |
 
-## Path B — HTTP + curl (cross-platform, default on Windows)
+## Path B — HTTP + curl (fallback, any platform)
 
 All requests share this pattern:
 
@@ -339,7 +339,7 @@ Workers are TypeScript programs Notion hosts for you. One worker can expose any 
 
 **Plan / platform gating:**
 - CLI works on all plans. **Deploying Workers requires Business or Enterprise.**
-- `ntn` is macOS/Linux only as of May 2026. Windows users need WSL2 or to wait for native support.
+- Workers access can also depend on a workspace owner turning it on.
 - Free through August 11, 2026; metered on Notion credits after.
 
 ### Minimal Worker
@@ -434,20 +434,10 @@ Headings 5/6 collapse to H4. Multiple `>` lines render as separate quote blocks 
 
 ## Choosing the Right Path
 
-| Task | mac / Linux | Windows |
+| Task | With `ntn` | Without (curl) |
 |---|---|---|
 | Read/write pages, search, query databases | `ntn api ...` | curl |
 | Read a page for an agent to summarize | `ntn api v1/pages/{id}/markdown` | curl `/markdown` endpoint |
 | Upload a file | `ntn files create < file` | 3-step HTTP flow |
 | One-off API exploration | `ntn api ...` | curl |
-| Build a sync / webhook / agent tool hosted by Notion | `ntn workers ...` | WSL2 + `ntn workers ...` |
-
-## Notes
-
-- Page/database IDs are UUIDs (with or without dashes — both accepted).
-- Rate limit: ~3 requests/second average. The CLI doesn't bypass this.
-- The API cannot set database **view** filters — that's UI-only.
-- Use `"is_inline": true` when creating data sources to embed them in a page.
-- Always pass `-s` to curl to suppress progress bars (cleaner agent output).
-- Pipe JSON through `jq` when reading: `... | jq '.results[0].properties'`.
-- Notion also ships an MCP server now (`Notion MCP`, ~91% more token-efficient on DB ops than the previous version) — wire it via Hermes' MCP support if you want streaming Notion access from inside a session, but the paths above are enough for most one-shot tasks.
+| Build a sync / webhook / agent tool hosted by Notion | `ntn workers ...` | not possible — install `ntn` |

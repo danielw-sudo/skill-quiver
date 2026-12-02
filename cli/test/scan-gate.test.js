@@ -40,7 +40,7 @@ function fakeCmd() {
 test('skillDirsFor maps changed files to their skill directories', () => {
   const dirs = gate.skillDirsFor(REPO_ROOT, [
     'test/tdd-workflow/SKILL.md',
-    'domain/notebooklm/reference/api_reference.md',
+    'domain/manim-video/references/scene-planning.md',
     'design/core/fireworks-tech-graph/scripts/generate-diagram.sh',
     'test/tdd-workflow/SKILL.md',
     'README.md',
@@ -49,7 +49,7 @@ test('skillDirsFor maps changed files to their skill directories', () => {
     'prompt/prompt-master/SKILL.md', // deleted skill
     '',
   ]);
-  assert.deepEqual(dirs, ['design/core/fireworks-tech-graph', 'domain/notebooklm', 'test/tdd-workflow']);
+  assert.deepEqual(dirs, ['design/core/fireworks-tech-graph', 'domain/manim-video', 'test/tdd-workflow']);
 });
 
 test('allSkillDirs covers every indexed skill', () => {

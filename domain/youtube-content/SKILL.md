@@ -14,9 +14,18 @@ Extract transcripts from YouTube videos and convert them into useful formats.
 
 ## Setup
 
+The helper needs `youtube-transcript-api` (1.x). Install it in a virtual environment, not the system Python:
+
 ```bash
-pip install youtube-transcript-api
+python -m venv .venv && . .venv/bin/activate      # Windows: .venvScriptsActivate.ps1
+pip install "youtube-transcript-api>=1.2"
 ```
+
+> **Cloud hosts are blocked.** YouTube refuses transcript requests from most cloud
+> provider IPs (AWS, GCP, Azure and similar), so this fails from many sandboxes and VPSs
+> with `RequestBlocked` / `IpBlocked`. Run it from a residential connection, or use a
+> rotating residential proxy (the library supports `proxy_config`). If it is blocked,
+> tell the user instead of retrying.
 
 ## Helper Script
 
@@ -24,16 +33,16 @@ pip install youtube-transcript-api
 
 ```bash
 # JSON output with metadata
-python3 SKILL_DIR/scripts/fetch_transcript.py "https://youtube.com/watch?v=VIDEO_ID"
+python SKILL_DIR/scripts/fetch_transcript.py "https://youtube.com/watch?v=VIDEO_ID"
 
 # Plain text (good for piping into further processing)
-python3 SKILL_DIR/scripts/fetch_transcript.py "URL" --text-only
+python SKILL_DIR/scripts/fetch_transcript.py "URL" --text-only
 
 # With timestamps
-python3 SKILL_DIR/scripts/fetch_transcript.py "URL" --timestamps
+python SKILL_DIR/scripts/fetch_transcript.py "URL" --timestamps
 
 # Specific language with fallback chain
-python3 SKILL_DIR/scripts/fetch_transcript.py "URL" --language tr,en
+python SKILL_DIR/scripts/fetch_transcript.py "URL" --language tr,en
 ```
 
 ## Output Formats
@@ -59,7 +68,7 @@ After fetching the transcript, format it based on what the user asks for:
 
 ## Workflow
 
-1. **Fetch** the transcript using the helper script with `--text-only --timestamps`.
+1. **Fetch** the transcript with the venv Python and `--text-only --timestamps`.
 2. **Validate**: confirm the output is non-empty and in the expected language. If empty, retry without `--language` to get any available transcript. If still empty, tell the user the video likely has transcripts disabled.
 3. **Chunk if needed**: if the transcript exceeds ~50K characters, split into overlapping chunks (~40K with 2K overlap) and summarize each chunk before merging.
 4. **Transform** into the requested output format. If the user did not specify a format, default to a summary.
@@ -70,4 +79,5 @@ After fetching the transcript, format it based on what the user asks for:
 - **Transcript disabled**: tell the user; suggest they check if subtitles are available on the video page.
 - **Private/unavailable video**: relay the error and ask the user to verify the URL.
 - **No matching language**: retry without `--language` to fetch any available transcript, then note the actual language to the user.
-- **Dependency missing**: run `pip install youtube-transcript-api` and retry.
+- **Dependency missing**: activate the venv from Setup and reinstall `youtube-transcript-api` there.
+- **RequestBlocked / IpBlocked**: the host IP is blocked by YouTube (see Setup); tell the user.

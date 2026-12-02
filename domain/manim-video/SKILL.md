@@ -29,7 +29,7 @@ This is educational cinema. Every frame teaches. Every animation reveals structu
 
 ## Prerequisites
 
-Run `scripts/setup.sh` to verify all dependencies. Requires: Python 3.10+, Manim Community Edition v0.20+ (`pip install manim`), LaTeX (`texlive-full` on Linux, `mactex` on macOS), and ffmpeg. Reference docs tested against Manim CE v0.20.1.
+Run `scripts/setup.sh` to verify all dependencies. Requires: Python 3.11+ (Manim CE 0.22 dropped 3.10), Manim Community Edition v0.20+ (`pip install manim`), LaTeX (`texlive-full` on Linux, `mactex` on macOS), and ffmpeg. Reference docs tested against Manim CE v0.20.1.
 
 ## Modes
 
@@ -177,11 +177,14 @@ manim -qh script.py Scene1_Introduction Scene2_CoreConcept  # production
 
 ### Step 4: Stitch
 
-```bash
-cat > concat.txt << 'EOF'
+`write_file` `concat.txt`:
+
+```
 file 'media/videos/script/480p15/Scene1_Introduction.mp4'
 file 'media/videos/script/480p15/Scene2_CoreConcept.mp4'
-EOF
+```
+
+```bash
 ffmpeg -y -f concat -safe 0 -i concat.txt -c copy final.mp4
 ```
 

@@ -1,355 +1,223 @@
 ---
-name: touchdesigner-mcp
-description: "Control a running TouchDesigner instance via twozero MCP — create operators, set parameters, wire connections, execute Python, build real-time visuals. 36 native tools."
-version: 1.1.0
+name: touchdesigner
+description: "Control a running TouchDesigner project from any MCP-capable agent via Derivative's official TDMCP server (beta, 26 tools) — inspect networks, create and wire operators, set parameters, sample live values, render previews, run Python."
+version: 2.0.0
 author: kshitijk4poor
 license: MIT
 metadata:
   hermes:
-    tags: [TouchDesigner, MCP, twozero, creative-coding, real-time-visuals, generative-art, audio-reactive, VJ, installation, GLSL]
-    related_skills: [native-mcp, ascii-video, manim-video, hermes-video]
+    tags: [TouchDesigner, MCP, TDMCP, creative-coding, real-time-visuals, generative-art, audio-reactive, VJ, installation, GLSL]
+    related_skills: [native-mcp, ascii-video, manim-video]
 
 ---
 
-# TouchDesigner Integration (twozero MCP)
+# TouchDesigner via MCP (TDMCP)
 
-## CRITICAL RULES
+Primary path: **TDMCP**, Derivative's official MCP server for TouchDesigner (public beta, announced
+2026-09-25). It runs inside TouchDesigner as a `.tox`, on TD's bundled Python. No bridge process.
+Sources: derivative.ca TDMCP beta post; github.com/TouchDesigner/TDMCP (README, `docs/`), read 2026-12-01.
 
-1. **NEVER guess parameter names.** Call `td_get_par_info` for the op type FIRST. Your training data is wrong for TD 2025.32.
-2. **If `tdAttributeError` fires, STOP.** Call `td_get_operator_info` on the failing node before continuing.
-3. **NEVER hardcode absolute paths** in script callbacks. Use `me.parent()` / `scriptOp.parent()`.
-4. **Prefer native MCP tools over td_execute_python.** Use `td_create_operator`, `td_set_operator_pars`, `td_get_errors` etc. Only fall back to `td_execute_python` for complex multi-step logic.
-5. **Call `td_get_hints` before building.** It returns patterns specific to the op type you're working with.
+## Critical rules
 
-## Architecture
+1. **Never guess parameter names or menu values.** Call `get_help` for the operator type first. It reads
+   the running build, so it is right where training data is not.
+2. **Start every session with `project_info`** (project, panes, server details).
+3. **Read errors before continuing.** After any build step call `get_errors`; on a failure inspect the
+   node with `get_operator_info` before trying again.
+4. **Prefer the dedicated tools over `execute_code`.** Use `create_operator`, `build_network`, `wiring`,
+   `set_parameters`. Fall back to Python only for logic no tool covers.
+5. **Save before destructive work.** Call `save_project` before deleting, retyping or bulk-rebuilding.
+   Each TDMCP change is also an undo step in TD.
+6. **No absolute paths in script callbacks.** Use `me.parent()` / `scriptOp.parent()`.
 
-```
-Hermes Agent -> MCP (Streamable HTTP) -> twozero.tox (port 40404) -> TD Python
-```
+## Requirements
 
-36 native tools. Free plugin (no payment/license — confirmed April 2026).
-Context-aware (knows selected OP, current network).
-Hub health check: `GET http://localhost:40404/mcp` returns JSON with instance PID, project name, TD version.
+- TouchDesigner **2025.33230 or newer** per the current README and release notes 1.1.58/1.1.59.
+  (The 2026-09-25 announcement said 2025.33070+; the newer figure applies to current releases.)
+- Beta tested on Windows 11 and macOS with TD 2025.33230.
+- An MCP client: Claude Code is the most tested; Codex, Cursor, Antigravity and OpenCode are supported
+  but tested less often.
 
-## Setup (Automated)
+## Setup
 
-Run the setup script to handle everything:
+1. Download `tdmcp.tox` from https://github.com/TouchDesigner/TDMCP/releases and drag it into the
+   project (the announcement says: into the project root).
+2. On the component's **MCP** page turn on **Active**.
+3. Pick your agent under **Install For**, leave **Install Scope** on **Local**, copy the command shown in
+   **Add MCP** and run it in a terminal opened in the project folder.
+4. Optional: pulse **Install Skills** (installs `td-`-prefixed skills from github.com/TouchDesigner/TDMCPSkills).
+5. On first connection a consent panel inside TD names the client; allow it.
+
+Transport is streamable HTTP. Default endpoint: `http://127.0.0.1:13316/mcp` (Port and Server Name are
+settable on the MCP page; default name `touchdesigner`).
+
+Manual registration (from `docs/setup-advanced.md`):
 
 ```bash
-bash "${HERMES_HOME:-$HOME/.hermes}/skills/creative/touchdesigner-mcp/scripts/setup.sh"
+# Claude Code (local scope, as README; or --scope project)
+claude mcp add --transport http --scope local touchdesigner http://127.0.0.1:13316/mcp
+# Codex (global)
+codex mcp add touchdesigner --url http://127.0.0.1:13316/mcp
+# Antigravity (global)
+agy mcp add touchdesigner http://127.0.0.1:13316/mcp
+# OpenCode v1 (global)
+opencode mcp add touchdesigner --url http://127.0.0.1:13316/mcp
 ```
 
-The script will:
-1. Check if TD is running
-2. Download twozero.tox if not already cached
-3. Add `twozero_td` MCP server to Hermes config (if missing)
-4. Test the MCP connection on port 40404
-5. Report what manual steps remain (drag .tox into TD, enable MCP toggle)
+Claude Code `.mcp.json` / Cursor `.cursor/mcp.json`:
 
-### Manual steps (one-time, cannot be automated)
-
-1. **Drag `~/Downloads/twozero.tox` into the TD network editor** → click Install
-2. **Enable MCP:** click twozero icon → Settings → mcp → "auto start MCP" → Yes
-3. **Restart Hermes session** to pick up the new MCP server
-
-After setup, verify:
-```bash
-nc -z 127.0.0.1 40404 && echo "twozero MCP: READY"
+```json
+{ "mcpServers": { "touchdesigner": { "type": "http", "url": "http://127.0.0.1:13316/mcp" } } }
 ```
 
-## Environment Notes
+Codex `~/.codex/config.toml`:
 
-- **Non-Commercial TD** caps resolution at 1280×1280. Use `outputresolution = 'custom'` and set width/height explicitly.
-- **Codecs:** `prores` (preferred on macOS) or `mjpa` as fallback. H.264/H.265/AV1 require a Commercial license.
-- Always call `td_get_par_info` before setting params — names vary by TD version (see CRITICAL RULES #1).
+```toml
+[mcp_servers.touchdesigner]
+url = "http://127.0.0.1:13316/mcp"
+```
+
+Any other client (e.g. Gemini CLI — no documented snippet; unverified): point it at the endpoint above as a
+streamable-HTTP MCP server, using the client's own config syntax.
+
+Connection notes:
+- Use `127.0.0.1`, not `localhost`: the socket is IPv4-only.
+- Two instances need distinct **Port** and **Server Name**; two components on one port fails silently.
+- If the TouchDesigner plugin is already on your claude.ai account, don't also register port 13316, or
+  every tool appears twice.
+- Problems: check `logs/tdmcp_<port>.log` in the TDMCP state folder (Storage page → Open Folder).
+
+## Tools (26)
+
+| Group | Tools |
+|---|---|
+| Orient | `project_info` (first call), `list_operators`, `search_operators`, `get_operator_info`, `get_connections` |
+| Learn | `get_help` (param names, types, menu values), `get_docs` (Python API + operator articles) |
+| Parameters | `get_parameters`, `set_parameters`, `pulse_parameter`, `edit_custom_parameters` |
+| Build | `create_operator`, `build_network` (create + wire several in one call), `wiring`, `edit_operator` (rename/copy/move/retype/flag/color), `reposition_operators`, `delete_operator`, `annotation` |
+| DATs | `get_dat_content`, `set_dat_content` (optionally synced to a file on disk) |
+| Verify | `get_errors`, `inspect_values` (channels, pixels, points, cells), `view_operator` (capture output as image), `get_cook_performance` |
+| Escape hatch | `execute_code` (Python inside TD) |
+| Persist | `save_project` |
+
+Every tool returns structured errors (e.g. invalid menu value vs missing operator) — read them.
+`get_docs` reads local or web docs per the **Docs Source** setting on the Docs page.
 
 ## Workflow
 
-### Step 0: Discover (before building anything)
+**0. Discover** — `project_info`; `list_operators` / `get_connections` on the target COMP; `get_help`
+for every op type you plan to use; `get_docs` for unfamiliar Python API.
 
-```
-Call td_get_par_info with op_type for each type you plan to use.
-Call td_get_hints with the topic you're building (e.g. "glsl", "audio reactive", "feedback").
-Call td_get_focus to see where the user is and what's selected.
-Call td_get_network to see what already exists.
-```
+**1. Build** — `build_network` for a chain, or `create_operator` per node, then `wiring`.
+Keep cleanup and creation in separate calls: destroying and recreating same-named nodes inside one
+Python script causes "Invalid OP object" errors.
 
-No temp nodes, no cleanup. This replaces the old discovery dance entirely.
-
-### Step 1: Clean + Build
-
-**IMPORTANT: Split cleanup and creation into SEPARATE MCP calls.** Destroying and recreating same-named nodes in one `td_execute_python` script causes "Invalid OP object" errors. See pitfalls #11b.
-
-Use `td_create_operator` for each node (handles viewport positioning automatically):
-
-```
-td_create_operator(type="noiseTOP", parent="/project1", name="bg", parameters={"resolutionw": 1280, "resolutionh": 720})
-td_create_operator(type="levelTOP", parent="/project1", name="brightness")
-td_create_operator(type="nullTOP", parent="/project1", name="out")
-```
-
-For bulk creation or wiring, use `td_execute_python`:
+**2. Set parameters** — `set_parameters` with names from `get_help`. Expressions or modes the tool cannot
+express go through `execute_code`, e.g.:
 
 ```python
-# td_execute_python script:
+op('/project1/shader').par.value0.expr = "absTime.seconds"
+```
+
+**3. Verify** — `get_errors` (operator and children), `view_operator` on the output, `inspect_values` for
+live CHOP/TOP/SOP/POP/DAT data, `get_cook_performance` for slow nodes.
+
+**4. Save** — `save_project` once it works.
+
+Python patterns for `execute_code` (TD API; carried over from v1 of this skill, not re-verified):
+
+```python
 root = op('/project1')
-nodes = []
-for name, optype in [('bg', noiseTOP), ('fx', levelTOP), ('out', nullTOP)]:
-    n = root.create(optype, name)
-    nodes.append(n.path)
-# Wire chain
-for i in range(len(nodes)-1):
-    op(nodes[i]).outputConnectors[0].connect(op(nodes[i+1]).inputConnectors[0])
-result = {'created': nodes}
+nodes = [root.create(t, n).path for n, t in [('bg', noiseTOP), ('fx', levelTOP), ('out', nullTOP)]]
+for a, b in zip(nodes, nodes[1:]):
+    op(a).outputConnectors[0].connect(op(b).inputConnectors[0])
+
+# Safe cleanup: snapshot the list, check validity
+for c in list(root.children):
+    if c.valid and c.name.startswith('tmp_'):
+        c.destroy()
 ```
 
-### Step 2: Set Parameters
+## TouchDesigner operating guidance
 
-Prefer the native tool (validates params, won't crash):
+Carried over from v1 (validated by its author on TD 2025.32). Confirm parameter names with `get_help`.
 
-```
-td_set_operator_pars(path="/project1/bg", parameters={"roughness": 0.6, "monochrome": true})
-```
+**Operator families**
 
-For expressions or modes, use `td_execute_python`:
+| Family | Colour | Examples (Python class) |
+|---|---|---|
+| TOP (images/GPU) | Purple | noiseTOP, glslTOP, compositeTOP, levelTOP, blurTOP, textTOP, nullTOP |
+| CHOP (channels) | Green | audiofileinCHOP, audiospectrumCHOP, mathCHOP, lfoCHOP, constantCHOP |
+| SOP (geometry) | Blue | gridSOP, sphereSOP, transformSOP, noiseSOP |
+| DAT (text/tables) | White | textDAT, tableDAT, scriptDAT, webserverDAT |
+| MAT (materials) | Yellow | phongMAT, pbrMAT, glslMAT, constMAT |
+| COMP (containers) | Gray | geometryCOMP, containerCOMP, cameraCOMP, lightCOMP, windowCOMP |
 
-```python
-op('/project1/time_driver').par.colorr.expr = "absTime.seconds % 1000.0"
-```
+**Network habits**
+- Feedback TOP: point its `top` parameter at the source rather than wiring it. "Not enough sources"
+  clears after the first cook; a "cook dependency loop" warning is expected.
+- Point/vertex access in SOP Python: `point.P[0..2]`, not `.x/.y/.z`.
+- Extensions: `ext0object` = `"op('./datName').module.ClassName(me)"` in constant mode; after editing the
+  extension DAT, re-initialise the extension.
+- Large shaders: write the GLSL into a DAT with `set_dat_content` (optionally file-synced) instead of
+  pasting long strings through Python.
 
-### Step 3: Wire
+**GLSL time** — there is no `uTDCurrentTime` in a GLSL TOP. On its Values page name a uniform (e.g.
+`value0name = uTime`), set its expression to `absTime.seconds`, declare `uniform float uTime;`. Fallback:
+a Constant TOP in `rgba32float` as a time texture (8-bit formats clamp to 0–1 and freeze the shader).
 
-Use `td_execute_python` — no native wire tool exists:
-
-```python
-op('/project1/bg').outputConnectors[0].connect(op('/project1/fx').inputConnectors[0])
-```
-
-### Step 4: Verify
-
-```
-td_get_errors(path="/project1", recursive=true)
-td_get_perf()
-td_get_operator_info(path="/project1/out", detail="full")
-```
-
-### Step 5: Display / Capture
+**Audio-reactive chain** (v1 author, tested April 2026)
 
 ```
-td_get_screenshot(path="/project1/out")
+AudioFileIn CHOP → AudioSpectrum CHOP (outputmenu=setmanually, outlength=256, timeslice ON)
+  → Math CHOP (gain 10) → CHOP to TOP (dataformat r, layout rowscropped) → GLSL TOP input 1
+Constant TOP (rgba32float, time) → GLSL TOP input 0 → Null TOP → output
 ```
 
-Or open a window via script:
+- Keep TimeSlice ON and Output Length manual (256); otherwise the spectrum is thousands of samples wide.
+- Don't smooth spectrum with Lag or Filter CHOPs — in timeslice mode they stretch and flatten it.
+  Smooth in the shader instead (`mix(prev, new, 0.3)` against a feedback texture).
+- Spectrum texture is 256×2 (stereo); sample at `y = 0.25` for the first channel, averaging two
+  x positions per band for stability.
 
-```python
-win = op('/project1').create(windowCOMP, 'display')
-win.par.winop = op('/project1/out').path
-win.par.winw = 1280; win.par.winh = 720
-win.par.winopen.pulse()
+**Performance**
+- Check `get_cook_performance` after each build step; fix the slowest node first.
+- Non-Commercial TD caps resolution at 1280×1280: set `outputresolution = 'custom'` with explicit
+  width/height.
+
+**Recording**
+- Use a Movie File Out TOP; `TOP.save()` saves the same frame repeatedly and is useless for animation.
+- Set the file path before starting record, in a separate call; confirm the output isn't black
+  (`view_operator`) and FPS is above 0 first.
+- H.264/H.265/AV1 need a Commercial licence; use `prores` (macOS) or `mjpa`.
+
+## Safety
+
+- TDMCP is localhost-only by default; serving beyond localhost requires HTTPS and authentication together.
+- Authentication (OAuth with an in-TD consent panel) is on by default. In 1.1.56–1.1.58, resetting
+  "Ask for authentication" to default turned sign-in **off** — check the switch after a reset.
+- `execute_code` runs arbitrary Python as the TD process: treat the connection like a shell on the machine.
+- `delete_operator` deletes without asking by default (Auto-accept deletion on). Turn it off to approve
+  each deletion; leave it on for unattended runs (the dialog blocks the server while open).
+- **Storage → Revoke Access** ends sessions and drops tokens; access tokens otherwise last 24 h.
+
+## Beta limitations (from `docs/beta.md` and the announcement)
+
+- Interface may still change.
+- Strongest at editing code with live verification and analysing existing projects; building networks
+  from scratch is less tested and varies by model.
+- Untested: thousands of operators, multi-hour sessions, token expiry past 24 h, restarting TD
+  mid-session, toggling Active while connected, proxies/VPNs/AV inspecting local traffic.
+
+## Alternative: twozero
+
+Third-party plugin by 404zero (twozero.ai), still maintained (changelog 4.061, 2026-11-25). Built-in MCP
+server on `http://localhost:40404/mcp`, local connections only, "free to start" with a PRO tier.
+Its tools use a `td_` prefix (e.g. `td_get_network`, `td_get_errors`, `td_execute_python`); see
+twozero.ai/docs/agent-tools for the current list. Claude Code registration per its docs:
+
+```bash
+claude mcp add --transport http --scope user twozero_td http://localhost:40404/mcp
 ```
 
-## MCP Tool Quick Reference
-
-**Core (use these most):**
-| Tool | What |
-|------|------|
-| `td_execute_python` | Run arbitrary Python in TD. Full API access. |
-| `td_create_operator` | Create node with params + auto-positioning |
-| `td_set_operator_pars` | Set params safely (validates, won't crash) |
-| `td_get_operator_info` | Inspect one node: connections, params, errors |
-| `td_get_operators_info` | Inspect multiple nodes in one call |
-| `td_get_network` | See network structure at a path |
-| `td_get_errors` | Find errors/warnings recursively |
-| `td_get_par_info` | Get param names for an OP type (replaces discovery) |
-| `td_get_hints` | Get patterns/tips before building |
-| `td_get_focus` | What network is open, what's selected |
-
-**Read/Write:**
-| Tool | What |
-|------|------|
-| `td_read_dat` | Read DAT text content |
-| `td_write_dat` | Write/patch DAT content |
-| `td_read_chop` | Read CHOP channel values |
-| `td_read_textport` | Read TD console output |
-
-**Visual:**
-| Tool | What |
-|------|------|
-| `td_get_screenshot` | Capture one OP viewer to file |
-| `td_get_screenshots` | Capture multiple OPs at once |
-| `td_get_screen_screenshot` | Capture actual screen via TD |
-| `td_navigate_to` | Jump network editor to an OP |
-
-**Search:**
-| Tool | What |
-|------|------|
-| `td_find_op` | Find ops by name/type across project |
-| `td_search` | Search code, expressions, string params |
-
-**System:**
-| Tool | What |
-|------|------|
-| `td_get_perf` | Performance profiling (FPS, slow ops) |
-| `td_list_instances` | List all running TD instances |
-| `td_get_docs` | In-depth docs on a TD topic |
-| `td_agents_md` | Read/write per-COMP markdown docs |
-| `td_reinit_extension` | Reload extension after code edit |
-| `td_clear_textport` | Clear console before debug session |
-
-**Input Automation:**
-| Tool | What |
-|------|------|
-| `td_input_execute` | Send mouse/keyboard to TD |
-| `td_input_status` | Poll input queue status |
-| `td_input_clear` | Stop input automation |
-| `td_op_screen_rect` | Get screen coords of a node |
-| `td_click_screen_point` | Click a point in a screenshot |
-| `td_screen_point_to_global` | Convert screenshot pixel to absolute screen coords |
-
-The table above covers the 32 tools used in typical creative workflows. The remaining 4 tools (`td_project_quit`, `td_test_session`, `td_dev_log`, `td_clear_dev_log`) are admin/dev-mode utilities — see `references/mcp-tools.md` for the full 36-tool reference with complete parameter schemas.
-
-## Key Implementation Rules
-
-**GLSL time:** No `uTDCurrentTime` in GLSL TOP. Use the Values page:
-```python
-# Call td_get_par_info(op_type="glslTOP") first to confirm param names
-td_set_operator_pars(path="/project1/shader", parameters={"value0name": "uTime"})
-# Then set expression via script:
-# op('/project1/shader').par.value0.expr = "absTime.seconds"
-# In GLSL: uniform float uTime;
-```
-
-Fallback: Constant TOP in `rgba32float` format (8-bit clamps to 0-1, freezing the shader).
-
-**Feedback TOP:** Use `top` parameter reference, not direct input wire. "Not enough sources" resolves after first cook. "Cook dependency loop" warning is expected.
-
-**Resolution:** Non-Commercial caps at 1280×1280. Use `outputresolution = 'custom'`.
-
-**Large shaders:** Write GLSL to `/tmp/file.glsl`, then use `td_write_dat` or `td_execute_python` to load.
-
-**Vertex/Point access (TD 2025.32):** `point.P[0]`, `point.P[1]`, `point.P[2]` — NOT `.x`, `.y`, `.z`.
-
-**Extensions:** `ext0object` format is `"op('./datName').module.ClassName(me)"` in CONSTANT mode. After editing extension code with `td_write_dat`, call `td_reinit_extension`.
-
-**Script callbacks:** ALWAYS use relative paths via `me.parent()` / `scriptOp.parent()`.
-
-**Cleaning nodes:** Always `list(root.children)` before iterating + `child.valid` check.
-
-## Recording / Exporting Video
-
-```python
-# via td_execute_python:
-root = op('/project1')
-rec = root.create(moviefileoutTOP, 'recorder')
-op('/project1/out').outputConnectors[0].connect(rec.inputConnectors[0])
-rec.par.type = 'movie'
-rec.par.file = '/tmp/output.mov'
-rec.par.videocodec = 'prores'  # Apple ProRes — NOT license-restricted on macOS
-rec.par.record = True   # start
-# rec.par.record = False  # stop (call separately later)
-```
-
-H.264/H.265/AV1 need Commercial license. Use `prores` on macOS or `mjpa` as fallback.
-Extract frames: `ffmpeg -i /tmp/output.mov -vframes 120 /tmp/frames/frame_%06d.png`
-
-**TOP.save() is useless for animation** — captures same GPU texture every time. Always use MovieFileOut.
-
-### Before Recording: Checklist
-
-1. **Verify FPS > 0** via `td_get_perf`. If FPS=0 the recording will be empty. See pitfalls #38-39.
-2. **Verify shader output is not black** via `td_get_screenshot`. Black output = shader error or missing input. See pitfalls #8, #40.
-3. **If recording with audio:** cue audio to start first, then delay recording by 3 frames. See pitfalls #19.
-4. **Set output path before starting record** — setting both in the same script can race.
-
-## Audio-Reactive GLSL (Proven Recipe)
-
-### Correct signal chain (tested April 2026)
-
-```
-AudioFileIn CHOP (playmode=sequential)
-  → AudioSpectrum CHOP (FFT=512, outputmenu=setmanually, outlength=256, timeslice=ON)
-  → Math CHOP (gain=10)
-  → CHOP to TOP (dataformat=r, layout=rowscropped)
-  → GLSL TOP input 1 (spectrum texture, 256x2)
-
-Constant TOP (rgba32float, time) → GLSL TOP input 0
-GLSL TOP → Null TOP → MovieFileOut
-```
-
-### Critical audio-reactive rules (empirically verified)
-
-1. **TimeSlice must stay ON** for AudioSpectrum. OFF = processes entire audio file → 24000+ samples → CHOP to TOP overflow.
-2. **Set Output Length manually** to 256 via `outputmenu='setmanually'` and `outlength=256`. Default outputs 22050 samples.
-3. **DO NOT use Lag CHOP for spectrum smoothing.** Lag CHOP operates in timeslice mode and expands 256 samples to 2400+, averaging all values to near-zero (~1e-06). The shader receives no usable data. This was the #1 audio sync failure in testing.
-4. **DO NOT use Filter CHOP either** — same timeslice expansion problem with spectrum data.
-5. **Smoothing belongs in the GLSL shader** if needed, via temporal lerp with a feedback texture: `mix(prevValue, newValue, 0.3)`. This gives frame-perfect sync with zero pipeline latency.
-6. **CHOP to TOP dataformat = 'r'**, layout = 'rowscropped'. Spectrum output is 256x2 (stereo). Sample at y=0.25 for first channel.
-7. **Math gain = 10** (not 5). Raw spectrum values are ~0.19 in bass range. Gain of 10 gives usable ~5.0 for the shader.
-8. **No Resample CHOP needed.** Control output size via AudioSpectrum's `outlength` param directly.
-
-### GLSL spectrum sampling
-
-```glsl
-// Input 0 = time (1x1 rgba32float), Input 1 = spectrum (256x2)
-float iTime = texture(sTD2DInputs[0], vec2(0.5)).r;
-
-// Sample multiple points per band and average for stability:
-// NOTE: y=0.25 for first channel (stereo texture is 256x2, first row center is 0.25)
-float bass = (texture(sTD2DInputs[1], vec2(0.02, 0.25)).r +
-              texture(sTD2DInputs[1], vec2(0.05, 0.25)).r) / 2.0;
-float mid  = (texture(sTD2DInputs[1], vec2(0.2, 0.25)).r +
-              texture(sTD2DInputs[1], vec2(0.35, 0.25)).r) / 2.0;
-float hi   = (texture(sTD2DInputs[1], vec2(0.6, 0.25)).r +
-              texture(sTD2DInputs[1], vec2(0.8, 0.25)).r) / 2.0;
-```
-
-See `references/network-patterns.md` for complete build scripts + shader code.
-
-## Operator Quick Reference
-
-| Family | Color | Python class / MCP type | Suffix |
-|--------|-------|-------------|--------|
-| TOP | Purple | noiseTOP, glslTOP, compositeTOP, levelTop, blurTOP, textTOP, nullTOP | TOP |
-| CHOP | Green | audiofileinCHOP, audiospectrumCHOP, mathCHOP, lfoCHOP, constantCHOP | CHOP |
-| SOP | Blue | gridSOP, sphereSOP, transformSOP, noiseSOP | SOP |
-| DAT | White | textDAT, tableDAT, scriptDAT, webserverDAT | DAT |
-| MAT | Yellow | phongMAT, pbrMAT, glslMAT, constMAT | MAT |
-| COMP | Gray | geometryCOMP, containerCOMP, cameraCOMP, lightCOMP, windowCOMP | COMP |
-
-## Security Notes
-
-- MCP runs on localhost only (port 40404). No authentication — any local process can send commands.
-- `td_execute_python` has unrestricted access to the TD Python environment and filesystem as the TD process user.
-- `setup.sh` downloads twozero.tox from the official 404zero.com URL. Verify the download if concerned.
-- The skill never sends data outside localhost. All MCP communication is local.
-
-## References
-
-| File | What |
-|------|------|
-| `references/pitfalls.md` | Hard-won lessons from real sessions |
-| `references/operators.md` | All operator families with params and use cases |
-| `references/network-patterns.md` | Recipes: audio-reactive, generative, GLSL, instancing |
-| `references/mcp-tools.md` | Full twozero MCP tool parameter schemas |
-| `references/python-api.md` | TD Python: op(), scripting, extensions |
-| `references/troubleshooting.md` | Connection diagnostics, debugging |
-| `references/glsl.md` | GLSL uniforms, built-in functions, shader templates |
-| `references/postfx.md` | Post-FX: bloom, CRT, chromatic aberration, feedback glow |
-| `references/layout-compositor.md` | HUD layout patterns, panel grids, BSP-style layouts |
-| `references/operator-tips.md` | Wireframe rendering, feedback TOP setup |
-| `references/geometry-comp.md` | Geometry COMP: instancing, POP vs SOP, morphing |
-| `references/audio-reactive.md` | Audio band extraction, beat detection, envelope following |
-| `references/animation.md` | LFOs, timers, keyframes, easing, expression-driven motion |
-| `references/midi-osc.md` | MIDI/OSC controllers, TouchOSC, multi-machine sync |
-| `references/particles.md` | POPs and legacy particleSOP — emission, forces, collisions |
-| `references/projection-mapping.md` | Multi-window output, corner pin, mesh warp, edge blending |
-| `references/external-data.md` | HTTP, WebSocket, MQTT, Serial, TCP, webserverDAT |
-| `references/panel-ui.md` | Custom params, panel COMPs, button/slider/field, panelExecuteDAT |
-| `references/replicator.md` | replicatorCOMP — data-driven cloning, layouts, callbacks |
-| `references/dat-scripting.md` | Execute DAT family — chop/dat/parameter/panel/op/executeDAT |
-| `references/3d-scene.md` | Lighting rigs, shadows, IBL/cubemaps, multi-camera, PBR |
-| `scripts/setup.sh` | Automated setup script |
-
----
-
-> You're not writing code. You're conducting light.
+Use one server at a time unless you deliberately want both tool sets.

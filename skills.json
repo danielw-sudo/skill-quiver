@@ -720,20 +720,6 @@
     "install": "cp $QUIVER_PATH/design/verbs/sketch/SKILL.md .claude/skills/sketch/SKILL.md"
   },
   {
-    "id": "domain/airtable",
-    "name": "airtable",
-    "type": "reference",
-    "category": "domain",
-    "description": "Airtable REST API via curl. Records CRUD, filters, upserts.",
-    "weight": "standard",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/airtable/",
-    "install": "cp $QUIVER_PATH/domain/airtable/SKILL.md .claude/skills/airtable/SKILL.md"
-  },
-  {
     "id": "domain/ascii-art",
     "name": "ascii-art",
     "type": "reference",
@@ -767,7 +753,7 @@
     "type": "reference",
     "category": "domain",
     "description": "Knowledge comics (知识漫画): educational, biography, tutorial.",
-    "weight": "standard",
+    "weight": "heavy",
     "pairs_with": [],
     "proven_on": [],
     "reviewed_at": null,
@@ -781,7 +767,7 @@
     "type": "reference",
     "category": "domain",
     "description": "Infographics: 21 layouts x 21 styles (信息图, 可视化).",
-    "weight": "standard",
+    "weight": "heavy",
     "pairs_with": [],
     "proven_on": [],
     "reviewed_at": null,
@@ -804,48 +790,6 @@
     "install": "cp $QUIVER_PATH/domain/comfyui/SKILL.md .claude/skills/comfyui/SKILL.md"
   },
   {
-    "id": "domain/docx",
-    "name": "docx",
-    "type": "execution",
-    "category": "domain",
-    "description": "Professional DOCX document creation, editing, and formatting using OpenXML SDK (.NET). Three pipelines: (A) create new documents from scratch, (B) fill/edit content in existing documents, (C) apply template formatting with XSD validation gate-check. MUST use this skill whenever the user wants to produce, modify, or format a Word document — including when they say \"write a report\", \"draft a proposal\", \"make a contract\", \"fill in this form\", \"reformat to match this template\", or any task whose final output is a .docx file. Even if the user doesn't mention \"docx\" explicitly, if the task implies a printable/formal document, use this skill.",
-    "weight": "heavy",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/docx/",
-    "install": "cp $QUIVER_PATH/domain/docx/SKILL.md .claude/skills/docx/SKILL.md"
-  },
-  {
-    "id": "domain/gif-search",
-    "name": "gif-search",
-    "type": "reference",
-    "category": "domain",
-    "description": "Search/download GIFs from Tenor via curl + jq.",
-    "weight": "light",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/gif-search/",
-    "install": "cp $QUIVER_PATH/domain/gif-search/SKILL.md .claude/skills/gif-search/SKILL.md"
-  },
-  {
-    "id": "domain/google-workspace",
-    "name": "google-workspace",
-    "type": "reference",
-    "category": "domain",
-    "description": "Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python.",
-    "weight": "heavy",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/google-workspace/",
-    "install": "cp $QUIVER_PATH/domain/google-workspace/SKILL.md .claude/skills/google-workspace/SKILL.md"
-  },
-  {
     "id": "domain/himalaya",
     "name": "himalaya",
     "type": "reference",
@@ -858,20 +802,6 @@
     "model_tested": null,
     "path": "domain/himalaya/",
     "install": "cp $QUIVER_PATH/domain/himalaya/SKILL.md .claude/skills/himalaya/SKILL.md"
-  },
-  {
-    "id": "domain/linear",
-    "name": "linear",
-    "type": "reference",
-    "category": "domain",
-    "description": "Linear: manage issues, projects, teams via GraphQL + curl.",
-    "weight": "heavy",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/linear/",
-    "install": "cp $QUIVER_PATH/domain/linear/SKILL.md .claude/skills/linear/SKILL.md"
   },
   {
     "id": "domain/manim-video",
@@ -900,36 +830,6 @@
     "model_tested": null,
     "path": "domain/maps/",
     "install": "cp $QUIVER_PATH/domain/maps/SKILL.md .claude/skills/maps/SKILL.md"
-  },
-  {
-    "id": "domain/nano-pdf",
-    "name": "nano-pdf",
-    "type": "reference",
-    "category": "domain",
-    "description": "Edit PDF text/typos/titles via nano-pdf CLI (NL prompts).",
-    "weight": "light",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/nano-pdf/",
-    "install": "cp $QUIVER_PATH/domain/nano-pdf/SKILL.md .claude/skills/nano-pdf/SKILL.md"
-  },
-  {
-    "id": "domain/notebooklm",
-    "name": "notebooklm",
-    "type": "execution",
-    "category": "domain",
-    "description": "Interact with Google NotebookLM to query documentation with Gemini's source-grounded answers. TRIGGER when: user mentions NotebookLM, shares a NotebookLM URL, or asks to query their notebooks.",
-    "weight": "heavy",
-    "pairs_with": [
-      "domain/ocr-and-documents"
-    ],
-    "proven_on": [],
-    "reviewed_at": "2026-06-08",
-    "model_tested": "claude-sonnet-4-6",
-    "path": "domain/notebooklm/",
-    "install": "cp $QUIVER_PATH/domain/notebooklm/SKILL.md .claude/skills/notebooklm/SKILL.md"
   },
   {
     "id": "domain/notion",
@@ -974,20 +874,6 @@
     "install": "cp $QUIVER_PATH/domain/p5js/SKILL.md .claude/skills/p5js/SKILL.md"
   },
   {
-    "id": "domain/pdf",
-    "name": "pdf",
-    "type": "execution",
-    "category": "domain",
-    "description": "Use this skill when visual quality and design identity matter for a PDF. CREATE (generate from scratch): \"make a PDF\", \"generate a report\", \"write a proposal\", \"create a resume\", \"beautiful PDF\", \"professional document\", \"cover page\", \"polished PDF\", \"client-ready document\". FILL (complete form fields): \"fill in the form\", \"fill out this PDF\", \"complete the form fields\", \"write values into PDF\", \"what fields does this PDF have\". REFORMAT (apply design to an existing doc): \"reformat this document\", \"apply our style\", \"convert this Markdown/text to PDF\", \"make this doc look good\", \"re-style this PDF\". This skill uses a token-based design system: color, typography, and spacing are derived from the document type and flow through every page. The output is print-ready. Prefer this skill when appearance matters, not just when any PDF output is needed.",
-    "weight": "standard",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/pdf/",
-    "install": "cp $QUIVER_PATH/domain/pdf/SKILL.md .claude/skills/pdf/SKILL.md"
-  },
-  {
     "id": "domain/pixel-art",
     "name": "pixel-art",
     "type": "reference",
@@ -1000,20 +886,6 @@
     "model_tested": null,
     "path": "domain/pixel-art/",
     "install": "cp $QUIVER_PATH/domain/pixel-art/SKILL.md .claude/skills/pixel-art/SKILL.md"
-  },
-  {
-    "id": "domain/pptx",
-    "name": "pptx",
-    "type": "execution",
-    "category": "domain",
-    "description": "Generate, edit, and read PowerPoint presentations. Create from scratch with PptxGenJS (cover, TOC, content, section divider, summary slides), edit existing PPTX via XML workflows, or extract text with markitdown. Triggers: PPT, PPTX, PowerPoint, presentation, slide, deck, slides.",
-    "weight": "heavy",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/pptx/",
-    "install": "cp $QUIVER_PATH/domain/pptx/SKILL.md .claude/skills/pptx/SKILL.md"
   },
   {
     "id": "domain/pretext",
@@ -1058,46 +930,18 @@
     "install": "cp $QUIVER_PATH/domain/songwriting/SKILL.md .claude/skills/songwriting-and-ai-music/SKILL.md"
   },
   {
-    "id": "domain/spotify",
-    "name": "spotify",
-    "type": "reference",
-    "category": "domain",
-    "description": "Spotify: play, search, queue, manage playlists and devices.",
-    "weight": "standard",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/spotify/",
-    "install": "cp $QUIVER_PATH/domain/spotify/SKILL.md .claude/skills/spotify/SKILL.md"
-  },
-  {
-    "id": "domain/teams-meeting",
-    "name": "teams-meeting-pipeline",
-    "type": "reference",
-    "category": "domain",
-    "description": "Operate the Teams meeting summary pipeline via Hermes CLI — summarize meetings, inspect pipeline status, replay jobs, manage Microsoft Graph subscriptions.",
-    "weight": "standard",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/teams-meeting/",
-    "install": "cp $QUIVER_PATH/domain/teams-meeting/SKILL.md .claude/skills/teams-meeting-pipeline/SKILL.md"
-  },
-  {
     "id": "domain/touchdesigner",
-    "name": "touchdesigner-mcp",
+    "name": "touchdesigner",
     "type": "reference",
     "category": "domain",
-    "description": "Control a running TouchDesigner instance via twozero MCP — create operators, set parameters, wire connections, execute Python, build real-time visuals. 36 native tools.",
-    "weight": "heavy",
+    "description": "Control a running TouchDesigner project from any MCP-capable agent via Derivative's official TDMCP server (beta, 26 tools) — inspect networks, create and wire operators, set parameters, sample live values, render previews, run Python.",
+    "weight": "standard",
     "pairs_with": [],
     "proven_on": [],
     "reviewed_at": null,
     "model_tested": null,
     "path": "domain/touchdesigner/",
-    "install": "cp $QUIVER_PATH/domain/touchdesigner/SKILL.md .claude/skills/touchdesigner-mcp/SKILL.md"
+    "install": "cp $QUIVER_PATH/domain/touchdesigner/SKILL.md .claude/skills/touchdesigner/SKILL.md"
   },
   {
     "id": "domain/translate",
@@ -1112,20 +956,6 @@
     "model_tested": "claude-sonnet-4-6",
     "path": "domain/translate/",
     "install": "cp $QUIVER_PATH/domain/translate/SKILL.md .claude/skills/translate/SKILL.md"
-  },
-  {
-    "id": "domain/xlsx",
-    "name": "xlsx",
-    "type": "execution",
-    "category": "domain",
-    "description": "Open, create, read, analyze, edit, or validate Excel/spreadsheet files (.xlsx, .xlsm, .csv, .tsv). Use when the user asks to create, build, modify, analyze, read, validate, or format any Excel spreadsheet, financial model, pivot table, or tabular data file. Covers: creating new xlsx from scratch, reading and analyzing existing files, editing existing xlsx with zero format loss, formula recalculation and validation, and applying professional financial formatting standards. Triggers on 'spreadsheet', 'Excel', '.xlsx', '.csv', 'pivot table', 'financial model', 'formula', or any request to produce tabular data in Excel format.",
-    "weight": "standard",
-    "pairs_with": [],
-    "proven_on": [],
-    "reviewed_at": null,
-    "model_tested": null,
-    "path": "domain/xlsx/",
-    "install": "cp $QUIVER_PATH/domain/xlsx/SKILL.md .claude/skills/xlsx/SKILL.md"
   },
   {
     "id": "domain/youtube-content",

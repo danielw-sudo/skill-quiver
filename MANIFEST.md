@@ -86,35 +86,23 @@ Machine-readable index of all skills. Use for routing, search, and install decis
 
 | Name | Type | Weight | Path | Description |
 |------|------|--------|------|-------------|
-| airtable | reference | standard | domain/airtable/ | Airtable REST API via curl. Records CRUD, filters, upserts. |
 | ascii-art | reference | heavy | domain/ascii-art/ | ASCII art: pyfiglet, cowsay, boxes, image-to-ascii. |
 | ascii-video | reference | standard | domain/ascii-video/ | ASCII video: convert video/audio to colored ASCII MP4/GIF. |
-| baoyu-comic | reference | standard | domain/baoyu-comic/ | Knowledge comics (知识漫画): educational, biography, tutorial. |
-| baoyu-infographic | reference | standard | domain/baoyu-infographic/ | Infographics: 21 layouts x 21 styles (信息图, 可视化). |
+| baoyu-comic | reference | heavy | domain/baoyu-comic/ | Knowledge comics (知识漫画): educational, biography, tutorial. |
+| baoyu-infographic | reference | heavy | domain/baoyu-infographic/ | Infographics: 21 layouts x 21 styles (信息图, 可视化). |
 | comfyui | reference | heavy | domain/comfyui/ | Generate images, video, and audio with ComfyUI — install, launch, manage nodes/m… |
-| docx | execution | heavy | domain/docx/ | Professional DOCX document creation, editing, and formatting using OpenXML SDK (… |
-| gif-search | reference | light | domain/gif-search/ | Search/download GIFs from Tenor via curl + jq. |
-| google-workspace | reference | heavy | domain/google-workspace/ | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python. |
 | himalaya | reference | heavy | domain/himalaya/ | Himalaya CLI: IMAP/SMTP email from terminal. |
-| linear | reference | heavy | domain/linear/ | Linear: manage issues, projects, teams via GraphQL + curl. |
 | manim-video | reference | heavy | domain/manim-video/ | Manim CE animations: 3Blue1Brown math/algo videos. |
 | maps | reference | standard | domain/maps/ | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM. |
-| nano-pdf | reference | light | domain/nano-pdf/ | Edit PDF text/typos/titles via nano-pdf CLI (NL prompts). |
-| notebooklm | execution | heavy | domain/notebooklm/ | Interact with Google NotebookLM to query documentation with Gemini's source-grou… |
 | notion | reference | heavy | domain/notion/ | Notion API + ntn CLI: pages, databases, markdown, Workers. |
 | ocr-and-documents | reference | standard | domain/ocr-and-documents/ | Extract text from PDFs/scans (pymupdf, marker-pdf). |
 | p5js | reference | heavy | domain/p5js/ | p5.js sketches: gen art, shaders, interactive, 3D. |
-| pdf | execution | standard | domain/pdf/ | Use this skill when visual quality and design identity matter for a PDF. CREATE … |
 | pixel-art | reference | standard | domain/pixel-art/ | Pixel art w/ era palettes (NES, Game Boy, PICO-8). |
-| pptx | execution | heavy | domain/pptx/ | Generate, edit, and read PowerPoint presentations. Create from scratch with Pptx… |
 | pretext | reference | standard | domain/pretext/ | Use when building creative browser demos with @chenglou/pretext — DOM-free text … |
 | shader | execution | heavy | domain/shader/ | Comprehensive GLSL shader techniques for creating stunning visual effects — ray … |
 | songwriting-and-ai-music | reference | heavy | domain/songwriting/ | Songwriting craft and Suno AI music prompts. |
-| spotify | reference | standard | domain/spotify/ | Spotify: play, search, queue, manage playlists and devices. |
-| teams-meeting-pipeline | reference | standard | domain/teams-meeting/ | Operate the Teams meeting summary pipeline via Hermes CLI — summarize meetings, … |
-| touchdesigner-mcp | reference | heavy | domain/touchdesigner/ | Control a running TouchDesigner instance via twozero MCP — create operators, set… |
+| touchdesigner | reference | standard | domain/touchdesigner/ | Control a running TouchDesigner project from any MCP-capable agent via Derivativ… |
 | translate | execution | heavy | domain/translate/ | Translate articles and documents between languages with quick, normal, or refine… |
-| xlsx | execution | standard | domain/xlsx/ | Open, create, read, analyze, edit, or validate Excel/spreadsheet files (.xlsx, .… |
 | youtube-content | reference | light | domain/youtube-content/ | YouTube transcripts to summaries, threads, blogs. |
 
 ## mlops/

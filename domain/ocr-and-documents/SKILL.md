@@ -19,16 +19,9 @@ This skill covers **PDFs and scanned documents**.
 
 ## Step 1: Remote URL Available?
 
-If the document has a URL, **always try `web_extract` first**:
+If the document has a URL, first try your environment's web-fetch or page-extraction tool (most agent hosts have one that turns a PDF URL into text or markdown). For arXiv, the `/abs/` page gives the abstract and `/pdf/` the full paper.
 
-```
-web_extract(urls=["https://arxiv.org/pdf/2402.03300"])
-web_extract(urls=["https://example.com/report.pdf"])
-```
-
-This handles PDF-to-markdown conversion via Firecrawl with no local dependencies.
-
-Only use local extraction when: the file is local, web_extract fails, or you need batch processing.
+Only use local extraction when: the file is local, the fetch tool fails or returns poor text, or you need batch processing.
 
 ## Step 2: Choose Local Extractor
 
@@ -52,7 +45,7 @@ Only use local extraction when: the file is local, web_extract fails, or you nee
 **Decision**: Use pymupdf unless you need OCR, equations, forms, or complex layout analysis.
 
 If the user needs marker capabilities but the system lacks ~5GB free disk:
-> "This document needs OCR/advanced extraction (marker-pdf), which requires ~5GB for PyTorch and models. Your system has [X]GB free. Options: free up space, provide a URL so I can use web_extract, or I can try pymupdf which works for text-based PDFs but not scanned documents or equations."
+> "This document needs OCR/advanced extraction (marker-pdf), which requires ~5GB for PyTorch and models. Your system has [X]GB free. Options: free up space, provide a URL so I can fetch it with a web tool, or I can try pymupdf which works for text-based PDFs but not scanned documents or equations."
 
 ---
 
@@ -62,14 +55,17 @@ If the user needs marker capabilities but the system lacks ~5GB free disk:
 pip install pymupdf pymupdf4llm
 ```
 
-**Via helper script**:
+**Markdown, tables, metadata**:
 ```bash
-python scripts/extract_pymupdf.py document.pdf              # Plain text
-python scripts/extract_pymupdf.py document.pdf --markdown    # Markdown
-python scripts/extract_pymupdf.py document.pdf --tables      # Tables
-python scripts/extract_pymupdf.py document.pdf --images out/ # Extract images
-python scripts/extract_pymupdf.py document.pdf --metadata    # Title, author, pages
-python scripts/extract_pymupdf.py document.pdf --pages 0-4   # Specific pages
+python -c "import pymupdf4llm; print(pymupdf4llm.to_markdown('document.pdf'))"            # Markdown
+python -c "import pymupdf4llm; print(pymupdf4llm.to_markdown('document.pdf', pages=[0,1,2,3,4]))"  # Pages 1-5
+python -c "import pymupdf; d=pymupdf.open('document.pdf'); print(d.metadata, d.page_count)"   # Metadata
+python -c "
+import pymupdf
+for page in pymupdf.open('document.pdf'):
+    for t in page.find_tables():
+        print(t.to_markdown())
+"                                                                                    # Tables
 ```
 
 **Inline**:
@@ -87,45 +83,25 @@ for page in doc:
 ## marker-pdf (high-quality OCR)
 
 ```bash
-# Check disk space first
-python scripts/extract_marker.py --check
+# Check disk space first (needs ~5GB free)
+python -c "import shutil; print(shutil.disk_usage('.').free // 2**30, 'GB free')"
 
 pip install marker-pdf
 ```
 
-**Via helper script**:
-```bash
-python scripts/extract_marker.py document.pdf                # Markdown
-python scripts/extract_marker.py document.pdf --json         # JSON with metadata
-python scripts/extract_marker.py document.pdf --output_dir out/  # Save images
-python scripts/extract_marker.py scanned.pdf                 # Scanned PDF (OCR)
-python scripts/extract_marker.py document.pdf --use_llm      # LLM-boosted accuracy
-```
-
 **CLI** (installed with marker-pdf):
 ```bash
-marker_single document.pdf --output_dir ./output
+marker_single document.pdf --output_dir ./output                      # Markdown + images
+marker_single document.pdf --output_format json --output_dir ./output  # JSON
+marker_single document.pdf --use_llm --output_dir ./output            # LLM-boosted accuracy
 marker /path/to/folder --workers 4    # Batch
 ```
 
 ---
 
-## Arxiv Papers
-
-```
-# Abstract only (fast)
-web_extract(urls=["https://arxiv.org/abs/2402.03300"])
-
-# Full paper
-web_extract(urls=["https://arxiv.org/pdf/2402.03300"])
-
-# Search
-web_search(query="arxiv GRPO reinforcement learning 2026")
-```
-
 ## Split, Merge & Search
 
-pymupdf handles these natively — use `execute_code` or inline Python:
+pymupdf handles these natively with inline Python:
 
 ```python
 # Split: extract pages 1-5 to a new PDF
@@ -163,10 +139,10 @@ No extra dependencies needed — pymupdf covers split, merge, search, and text e
 
 ## Notes
 
-- `web_extract` is always first choice for URLs
+- For URLs, try a web-fetch tool before local extraction
 - pymupdf is the safe default — instant, no models, works everywhere
 - marker-pdf is for OCR, scanned docs, equations, complex layouts — install only when needed
-- Both helper scripts accept `--help` for full usage
+- `marker_single --help` lists all marker options
 - marker-pdf downloads ~2.5GB of models to `~/.cache/huggingface/` on first use
 - For Word docs: `pip install python-docx` (better than OCR — parses actual structure)
 - For PowerPoint: use a pptx skill (python-pptx)

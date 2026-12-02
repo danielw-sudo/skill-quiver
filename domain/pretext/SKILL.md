@@ -14,11 +14,11 @@ metadata:
 
 ## Overview
 
-[`@chenglou/pretext`](https://github.com/chenglou/pretext) is a 15KB zero-dependency TypeScript library by Cheng Lou (React core, ReasonML, Midjourney) for **DOM-free multiline text measurement and layout**. It does one thing: given `(text, font, width)`, return the line breaks, per-line widths, per-grapheme positions, and total height — all via canvas measurement, no reflow.
+[`@chenglou/pretext`](https://github.com/chenglou/pretext) is a zero-dependency TypeScript library (no runtime `dependencies`; the 1.0.0 main entry is about 40 KB gzipped per its CHANGELOG) by Cheng Lou (React core, ReasonML, Midjourney) for **DOM-free multiline text measurement and layout**. It does one thing: given `(text, font, width)`, return the line breaks, per-line widths, per-grapheme positions, and total height — all via canvas measurement, no reflow.
 
 That sounds like plumbing. It is not. Because it is fast and geometric, it is a **creative primitive**: you can reflow paragraphs around a moving sprite at 60fps, build games whose level geometry is made of real words, drive ASCII logos through prose, shatter text into particles with exact per-grapheme starting positions, or pack shrink-wrapped multiline UI without any `getBoundingClientRect` thrash.
 
-This skill exists so Hermes can make **cool demos** with it — the kind people post to X. See `pretext.cool` and `chenglou.me/pretext` for the community demo corpus.
+This skill is for making **cool demos** with it — the kind people post to X. See `pretext.cool` and `chenglou.me/pretext` for the community demo corpus.
 
 ## When to Use
 
@@ -65,12 +65,12 @@ import {
   prepare, layout,                   // use-case 1: simple height
   prepareWithSegments, layoutWithLines,  // use-case 2a: fixed-width lines
   layoutNextLineRange, materializeLineRange, // use-case 2b: streaming / variable width
-  measureLineStats, walkLineRanges,  // stats without string allocation
-} from "https://esm.sh/@chenglou/pretext@0.0.6";
+  measureLineStats, walkLineRanges, measureNaturalWidth, // stats without string allocation
+} from "https://esm.sh/@chenglou/pretext@1.0.0";
 </script>
 ```
 
-Pin the version. `@0.0.6` at time of writing — check [npm](https://www.npmjs.com/package/@chenglou/pretext) for the latest if demo behavior is off.
+Pin the version. `@1.0.0` is the npm `latest` as of 2026-12 (published 2026-10-14) — check [npm](https://www.npmjs.com/package/@chenglou/pretext) and the package CHANGELOG before bumping, since 1.0.0 broke call signatures that 0.0.x code relied on (see "Upgrading from 0.0.x" below).
 
 ## The Two Use Cases
 
@@ -113,7 +113,7 @@ let cursor = { segmentIndex: 0, graphemeIndex: 0 };
 let y = 0;
 while (true) {
   const lineWidth = widthAtY(y);  // your function: how wide is the corridor at this y?
-  const range = layoutNextLineRange(prepared, cursor, lineWidth);
+  const range = layoutNextLineRange(prepared, lineWidth, cursor); // 1.0.0 order: (prepared, maxWidth, start?)
   if (!range) break;
   const line = materializeLineRange(prepared, range);
   ctx.fillText(line.text, leftEdgeAtY(y), y);
@@ -122,13 +122,30 @@ while (true) {
 }
 ```
 
+Argument order is `(prepared, maxWidth, start?)` since 1.0.0; omitting `start` gives the first line. `layoutNextLine(prepared, maxWidth, start?)` is the same call but returns the line with its `text` directly (needs a `prepareWithSegments()` handle).
+
 This is the most important pattern in the whole library. It's what unlocks "text flowing around a dragged sprite" — the demo that went viral on X.
 
 ### Helpers worth knowing
 
 - `measureLineStats(prepared, maxWidth)` → `{ lineCount, maxLineWidth }` — the widest line, i.e. multiline shrink-wrap width.
+- `measureNaturalWidth(prepared)` — the text's width with no wrapping.
 - `walkLineRanges(prepared, maxWidth, callback)` — iterate lines without allocating strings. Use for stats/physics over graphemes when you don't need the characters.
-- `@chenglou/pretext/rich-inline` — the same system but for paragraphs mixing fonts / chips / mentions. Import from the subpath.
+- In 1.0.0, `walkLineRanges`, `measureLineStats`, `measureNaturalWidth` and `layoutNextLineRange` also accept a plain `prepare()` handle. Only the calls that return text — `layoutWithLines`, `layoutNextLine`, `materializeLineRange` — need `prepareWithSegments()`.
+- `@chenglou/pretext/rich-inline` — the same system but for paragraphs mixing fonts / chips / mentions / images. Import from the subpath: `prepareRichInline(items, options?)`, `layoutNextRichInlineLineRange(prepared, maxWidth, start?)`, `walkRichInlineLineRanges`, `materializeRichInlineLineRange`, `measureRichInlineStats`. Items are text runs `{ text, font, letterSpacing?, break?, extraWidth? }` or, new in 1.0.0, boxes `{ width }` (`RichInlineBox`) for an image, emoji, formula or badge. Materialized fragments expose `sourceStart` / `sourceEnd` (UTF-16 offsets into the item's `text`); rich-inline cursors are only for passing back to the library.
+
+### Upgrading from 0.0.x (breaking changes in 1.0.0)
+
+Old snippets and community demos written for 0.0.x need these fixes:
+
+- **`layoutNextLine()` / `layoutNextLineRange()` swapped arguments**: `(prepared, start, maxWidth)` → `(prepared, maxWidth, start?)`. In plain JS a call left in the old order never returns `null`, so a `while (true)` layout loop never ends — search for both names when porting.
+- `prepareWithSegments()` handles expose only read-only `segments`, `kinds`, `widths`. `segLevels` and the other internal fields are gone; use `measureNaturalWidth()` for a text's width and a line's `width` for a line's. Copy before using array methods (`Array.from(prepared.widths)`).
+- In `kinds`, `'glue'` is gone; `'zero-width-glue'` and `'control'` are new.
+- `prepare()`, `prepareWithSegments()` and `prepareRichInline()` throw `RangeError` for a font string Canvas ignores (`''`, `'16px'`, `'Arial 16px'`, `'var(--font)'`) or a non-finite `letterSpacing`.
+- `setLocale(locale)` now sets the layout language in place of `<html lang>`; `setLocale()` with no argument reverts to `<html lang>`.
+- Rich-inline: materialized fragment `start`/`end` are replaced by `sourceStart`/`sourceEnd`; fragments gain `gapItemIndex`.
+- Handles are version-specific — never reuse one prepared by an older bundle.
+- The demos (`pages/demos`, `pages/assets`) are no longer in the npm package; they live in the GitHub repo.
 
 ## Demo Recipe Patterns
 
@@ -152,15 +169,15 @@ See `templates/donut-orbit.html` and `templates/hello-orb-flow.html` for working
 2. **Start from a template**:
    - `templates/hello-orb-flow.html` — text reflowing around a moving orb (reflow-around-obstacle pattern)
    - `templates/donut-orbit.html` — advanced example: measured ASCII logo obstacles, draggable wire sphere/cube, morphing shape fields, selectable DOM text, and dev-only controls
-   - `write_file` to a new `.html` in `/tmp/` or the user's workspace.
+   - Copy it to a new `.html` file in the user's workspace (or a scratch directory if they have none).
 3. **Swap the corpus** for something intentional to the brief. Real prose, 10-100 sentences, no lorem.
 4. **Tune the aesthetic** — font, palette, composition, interaction. This is the work; don't skip it.
 5. **Verify locally**:
    ```sh
-   cd <dir-with-html> && python3 -m http.server 8765
+   cd <dir-with-html> && python -m http.server 8765
    # then open http://localhost:8765/<file>.html
    ```
-6. **Check the console** — pretext will throw if `prepareWithSegments` is called with a bad font string; `Intl.Segmenter` is available in every modern browser.
+6. **Check the console** — since 1.0.0, `prepare` / `prepareWithSegments` throw a `RangeError` for a font string Canvas ignores (e.g. `''`, `'16px'`, family-first `'Arial 16px'`); `Intl.Segmenter` is available in every modern browser.
 7. **Show the user the file path**, not just the code — they want to open it.
 
 ## Performance Notes
@@ -181,9 +198,11 @@ See `templates/donut-orbit.html` and `templates/hello-orb-flow.html` for working
 
 3. **Forgetting `Intl.Segmenter` for grapheme splits.** Emoji, combining marks, CJK — `"é".split("")` gives you two chars. Use `new Intl.Segmenter(undefined, { granularity: "grapheme" })` when sampling individual visible glyphs.
 
-4. **`break: 'never'` chips without `extraWidth`.** In `rich-inline`, if you use `break: 'never'` for an atomic chip/mention, you must also supply `extraWidth` for the pill padding — otherwise chip chrome overflows the container.
+4. **`break: 'never'` chips without `extraWidth`.** In `rich-inline`, if you use `break: 'never'` for an atomic chip/mention, you must also supply `extraWidth` for the pill padding — otherwise chip chrome overflows the container. For non-text inline objects (images, custom emoji, badges) use a box item `{ width }` instead of faking one with a character plus `extraWidth`.
 
-5. **Using `@chenglou/pretext` from `unpkg` with TypeScript-only entry.** Use `esm.sh` — it compiles the TS exports to browser-ready ESM automatically. `unpkg` will 404 or serve raw TS.
+5. **Unpinned or wrong CDN imports.** Use `esm.sh` with an exact version (`@chenglou/pretext@1.0.0`, subpath `@chenglou/pretext@1.0.0/rich-inline`). The package's `exports` map to compiled `dist/*.js` (since 0.0.3; versions 0.0.0–0.0.2 exported raw `.ts`). Other CDNs are unverified for this skill.
+
+5b. **Old argument order.** `layoutNextLineRange(prepared, cursor, width)` is 0.0.x code. In 1.0.0 it is `layoutNextLineRange(prepared, width, cursor)`; in plain JS the old order raises no error and never returns `null`, so a `while (true)` loop never ends.
 
 6. **Monospace fallbacks silently erasing the whole point.** Users seeing monospace-looking output often have a CSS `font-family` that fell through to `monospace`. Verify the actual rendered font via DevTools.
 
@@ -193,14 +212,15 @@ See `templates/donut-orbit.html` and `templates/hello-orb-flow.html` for working
 
 ## Verification Checklist
 
-- [ ] Demo is a single self-contained `.html` file — opens by double-click or `python3 -m http.server`
-- [ ] `@chenglou/pretext` imported via `esm.sh` with pinned version
+- [ ] Demo is a single self-contained `.html` file — opens by double-click or `python -m http.server`
+- [ ] `@chenglou/pretext` imported via `esm.sh` with pinned version (`@1.0.0`)
+- [ ] Every `layoutNextLine` / `layoutNextLineRange` call uses `(prepared, maxWidth, cursor)` order
 - [ ] Corpus is real prose, not lorem ipsum, and matches the demo's concept
 - [ ] Font string passed to `prepare` matches the CSS font exactly
 - [ ] `prepare()` / `prepareWithSegments()` called once, not per frame
 - [ ] Dark background + considered palette — not the default white canvas
 - [ ] At least one interactive response (drag / hover / scroll / click) or idle auto-motion
-- [ ] Tested locally with `python3 -m http.server` and confirmed no console errors
+- [ ] Tested locally with `python -m http.server` and confirmed no console errors
 - [ ] 60fps on a mid-tier laptop (or graceful degradation documented)
 - [ ] One "extra mile" detail the user didn't ask for
 

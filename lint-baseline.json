@@ -232,12 +232,6 @@
     "missing-source",
     "missing-type"
   ],
-  "domain/airtable": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
   "domain/ascii-art": [
     "missing-category",
     "missing-model",
@@ -268,31 +262,7 @@
     "missing-source",
     "missing-type"
   ],
-  "domain/docx": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "domain/gif-search": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
-  "domain/google-workspace": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
   "domain/himalaya": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
-  "domain/linear": [
     "missing-category",
     "missing-model",
     "missing-source",
@@ -305,12 +275,6 @@
     "missing-type"
   ],
   "domain/maps": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
-  "domain/nano-pdf": [
     "missing-category",
     "missing-model",
     "missing-source",
@@ -334,23 +298,11 @@
     "missing-source",
     "missing-type"
   ],
-  "domain/pdf": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
   "domain/pixel-art": [
     "missing-category",
     "missing-model",
     "missing-source",
     "missing-type"
-  ],
-  "domain/pptx": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
   ],
   "domain/pretext": [
     "missing-category",
@@ -371,31 +323,11 @@
     "missing-type",
     "name-mismatch"
   ],
-  "domain/spotify": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
-  "domain/teams-meeting": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type",
-    "name-mismatch"
-  ],
   "domain/touchdesigner": [
     "missing-category",
     "missing-model",
     "missing-source",
-    "missing-type",
-    "name-mismatch"
-  ],
-  "domain/xlsx": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
+    "missing-type"
   ],
   "domain/youtube-content": [
     "missing-category",

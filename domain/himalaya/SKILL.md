@@ -15,7 +15,9 @@ prerequisites:
 
 # Himalaya Email CLI
 
-Himalaya is a CLI email client that lets you manage emails from the terminal using IMAP, SMTP, Notmuch, or Sendmail backends.
+Himalaya is a CLI email client that lets you manage emails from the terminal. Since v3 it is a low-level CLI over one unified mail API: the same commands (`mailbox`, `envelope`, `flag`, `message`, `attachment`) on every backend (IMAP + SMTP, JMAP, Gmail API, Microsoft Graph, Maildir, mbox, and the pimdir store Neverest syncs), with protocol-specific commands (`himalaya imap ...`, `himalaya smtp ...`, `himalaya gmail ...`) beside them. Plain text output is for a person to glance at; `--json` is for scripts and agents.
+
+This skill targets **Himalaya v3.0.0** (released 2026-11-26). The 1.x commands `account configure`, `folder list`, `template send`, `message export` and `--output json` no longer exist, and `message write` survives only as an alias of the non-interactive `message compose` (see "Upgrading from 1.x" below).
 
 This skill is separate from the Hermes Email gateway adapter. The gateway
 adapter lets people email the agent and uses Hermes' built-in IMAP/SMTP
@@ -24,281 +26,245 @@ requires the external `himalaya` CLI.
 
 ## References
 
-- `references/configuration.md` (config file setup + IMAP/SMTP authentication)
-- `references/message-composition.md` (MML syntax for composing emails)
+- `references/configuration.md` (config file setup, provider examples, authentication, v1 → v3 key mapping)
+- `references/message-composition.md` (composer flags, raw RFC 5322 messages, MML via the separate `mml` tool)
 
 ## Prerequisites
 
-1. Himalaya CLI installed (`himalaya --version` to verify)
+1. Himalaya CLI v3 installed (`himalaya --version` to verify)
 2. A configuration file at `~/.config/himalaya/config.toml`
-3. IMAP/SMTP credentials configured (password stored securely)
+3. Credentials reachable through a password-manager command (`pass`, `secret-tool`, ...)
 
 ### Installation
 
 ```bash
-# Pre-built binary (Linux/macOS — recommended)
+# Pre-built binary (installs the latest release)
 curl -sSL https://raw.githubusercontent.com/pimalaya/himalaya/master/install.sh | PREFIX=~/.local sh
 
-# macOS via Homebrew
+# Homebrew (macOS, Linux)
 brew install himalaya
 
-# Or via cargo (any platform with Rust)
-cargo install himalaya --locked
+# Cargo (any platform with Rust 1.89+)
+cargo install --locked himalaya
 ```
+
+Debian/Ubuntu (APT) and Fedora/RHEL (DNF) packages come from pkg.pimalaya.org; see the project README for the repository setup.
 
 ## Configuration Setup
 
-Run the interactive wizard to set up an account:
+There is **no setup wizard** any more: `himalaya account configure` was removed in v2.0.0 and `himalaya configure` in v3.0.0. Write the TOML by hand, starting from `config.sample.toml` (in the repo, and shipped in packages as `share/doc/himalaya/config.sample.toml`).
 
-```bash
-himalaya account configure
-```
-
-Or create `~/.config/himalaya/config.toml` manually:
+Config is read from every existing path among `$XDG_CONFIG_HOME/himalaya/config.toml`, `~/.config/himalaya/config.toml` and `~/.himalayarc`, each deep-merged over the previous. `-c <PATH>` replaces them (repeat `-c` to merge several files).
 
 ```toml
 [accounts.personal]
+default = true                      # exactly one account may be default
 email = "you@example.com"
 display-name = "Your Name"
-default = true
 
-backend.type = "imap"
-backend.host = "imap.example.com"
-backend.port = 993
-backend.encryption.type = "tls"
-backend.login = "you@example.com"
-backend.auth.type = "password"
-backend.auth.cmd = "pass show email/imap"  # or use keyring
+imap.server = "imaps://imap.example.com"          # implicit TLS, port 993
+imap.sasl.plain.username = "you@example.com"
+imap.sasl.plain.password.command = "pass show email/imap"
 
-message.send.backend.type = "smtp"
-message.send.backend.host = "smtp.example.com"
-message.send.backend.port = 587
-message.send.backend.encryption.type = "start-tls"
-message.send.backend.login = "you@example.com"
-message.send.backend.auth.type = "password"
-message.send.backend.auth.cmd = "pass show email/smtp"
+smtp.server = "smtps://smtp.example.com"          # implicit TLS, port 465
+smtp.sasl.plain.username = "you@example.com"
+smtp.sasl.plain.password.command = "pass show email/smtp"
+# STARTTLS on 587 instead:
+# smtp.server = "smtp://smtp.example.com:587"
+# smtp.starttls = true
 
-# Folder aliases (himalaya v1.2.0+ syntax). Required whenever the
-# server's folder names don't match himalaya's canonical names
-# (inbox/sent/drafts/trash). Gmail is the common case — see
-# `references/configuration.md` for the `[Gmail]/Sent Mail` mapping.
-folder.aliases.inbox = "INBOX"
-folder.aliases.sent = "Sent"
-folder.aliases.drafts = "Drafts"
-folder.aliases.trash = "Trash"
+# Keep a copy of sent mail in the sent mailbox. Leave unset on Gmail and
+# Microsoft Graph, which file sent mail themselves.
+message.send.save-copy = true
+
+# Mailbox aliases: needed when the server's special mailboxes are not
+# found by role. Gmail is the common case (see references/configuration.md).
+mailbox.alias.sent = "Sent"
+mailbox.alias.drafts = "Drafts"
+mailbox.alias.trash = "Trash"
 ```
 
-> **Heads up on the alias syntax.** Pre-v1.2.0 docs used a
-> `[accounts.NAME.folder.alias]` sub-section (singular `alias`).
-> v1.2.0 silently ignores that form — TOML parses fine, but the
-> alias resolver never reads it, so every lookup falls through to
-> the canonical name. On Gmail this means save-to-Sent fails *after*
-> SMTP delivery succeeds, and `himalaya message send` exits non-zero.
-> Any caller (agent, script, user) that retries on that exit code
-> will re-run the entire send — including SMTP — producing duplicate
-> emails to recipients. Always use `folder.aliases.X` (plural, dotted
-> keys, directly under `[accounts.NAME]`).
+Then verify with `himalaya account check` (exits 3 if a backend fails).
+
+> **Unknown keys now fail.** v3 refuses any key it does not know, naming it and its line. The v1 `backend.*` and `message.send.backend.*` tables, the v1 `folder` table (`folder.aliases.*` and `folder.alias` alike), every `*-color` key and the `table` blocks are refused. Rename `folder.alias(es)` to `mailbox.alias`. A failure here is loud, unlike v1.2.0, where a misspelled alias table was silently ignored and save-to-Sent failed after SMTP had already delivered.
+
+## Safety: confirm before sending or deleting
+
+- **Never send, reply or forward without explicit user confirmation.** First run the composer *without* `--send`: it prints the finished RFC 5322 message and sends nothing. Show it to the user, and only after a clear yes re-run the same command with `--send`.
+- **Never delete or move mail without explicit user confirmation.** State which ids, from which mailbox, and whether it is permanent (deleting from the trash is permanent).
+- **Never retry a send blindly.** A failure *after* the message went out (copy to Sent refused, answered flag not set) exits 3 with a receipt whose `sent` is `true` and the problem listed under `errors`. Retrying sends a duplicate. With `--json`, read `sent` (and `queued` on pimdir) before doing anything else.
 
 ## Hermes Integration Notes
 
-- **Reading, listing, searching, moving, deleting** all work directly through the terminal tool
-- **Composing/replying/forwarding** — piped input (`cat << EOF | himalaya template send`) is recommended for reliability. Interactive `$EDITOR` mode works with `pty=true` + background + process tool, but requires knowing the editor and its commands
-- Use `--output json` for structured output that's easier to parse programmatically
-- The `himalaya account configure` wizard requires interactive input — use PTY mode: `terminal(command="himalaya account configure", pty=true)`
+- **Reading, listing, searching, moving, deleting** all work directly through the terminal tool.
+- **Composing/replying/forwarding** are non-interactive, flag-driven commands in v3 (`--to`, `--subject`, `--body`, `--attach`, `--send`). No `$EDITOR` or PTY is needed. Always pass `--body` or `--body-file`: without either, the composer reads the body from stdin.
+- Use the global `--json` flag for structured output (`himalaya json-schema` describes every payload). Keys are camelCase (`nextPage`, `hasAttachment`).
+- Exit codes: `0` ok, `1` no answer (network, TLS, local error), `2` refused command line (`usage-invalid`), `3` server refusal or partial outcome (per-item `errors`). Match on the JSON `code`, not on the error text.
+- `himalaya mcp` serves the account as an MCP server over stdio: read-only tools by default; `--allow-write` and `--allow-send` add writes and sends.
 
 ## Common Operations
 
-### List Folders
+Every command runs on the default account unless `-a <NAME>` names another, and on the inbox unless `-m/--mailbox <NAME>` names another mailbox (a name, alias, role such as `sent`/`drafts`/`trash`, or a backend id).
+
+### List Mailboxes
 
 ```bash
-himalaya folder list
+himalaya mailbox list
+himalaya mailbox list --counts     # with total/unread counts
 ```
 
 ### List Emails
 
-List emails in INBOX (default):
-
 ```bash
-himalaya envelope list
+himalaya envelope list                         # inbox, page 1
+himalaya envelope list -m sent                 # another mailbox, by role or name
+himalaya envelope list --page 2 --page-size 20
+himalaya envelope list --page-size 0           # the whole mailbox (--page 0 is refused)
+himalaya envelope list --json
 ```
 
-List emails in a specific folder:
-
-```bash
-himalaya envelope list --folder "Sent"
-```
-
-List with pagination:
-
-```bash
-himalaya envelope list --page 1 --page-size 20
-```
+Text rows show the id, the `*` unread / `R` answered / `!` flagged / `@` attachment columns, the date, the sender and the subject.
 
 ### Search Emails
 
+`envelope list` no longer searches; use `envelope search` with the query language:
+
 ```bash
-himalaya envelope list from john@example.com subject meeting
+himalaya envelope search from:alice subject:"weekly report"
+himalaya envelope search --sort newest-first from:alice date:2d
+himalaya envelope search is:unread has:attachment
+himalaya envelope search -m sent to:bob date:2026-11-01..
 ```
+
+Predicates: `from:` `to:` `cc:` `bcc:` `with:` `subject:` `body:` (bare words search the whole message), `is:read|unread|flagged|answered|draft`, `tag:`, `has:attachment`, `mid:`, `date:YYYY-MM-DD`, `date:A..B`, `date:2d` / `date:5h`. Combine by juxtaposition (AND), `or`, and `not` / `-`. Order with `--sort newest-first|oldest-first|title|sender`.
 
 ### Read an Email
 
-Read email by ID (shows plain text):
-
 ```bash
-himalaya message read 42
-```
-
-Export raw MIME:
-
-```bash
-himalaya message export 42 --full
+himalaya message read 42              # headers + text; leaves flags alone
+himalaya message read 42 --seen       # also mark it seen
+himalaya message read 42 -m sent      # a message in another mailbox
+himalaya message read 42 --raw        # original RFC 5322 bytes
+himalaya message read 42 --json       # envelope + decoded headers/text/html/parts
 ```
 
 ### Reply to an Email
 
-To reply non-interactively from Hermes, read the original message, compose a reply, and pipe it:
-
 ```bash
-# Get the reply template, edit it, and send
-himalaya template reply 42 | sed 's/^$/\nYour reply text here\n/' | himalaya template send
+# 1. Preview: prints the message, sends nothing. Show it to the user.
+himalaya message reply 42 --body "Thanks, see you Friday."
+# 2. Only after the user confirms:
+himalaya message reply 42 --body "Thanks, see you Friday." --send
 ```
 
-Or build the reply manually:
-
-```bash
-cat << 'EOF' | himalaya template send
-From: you@example.com
-To: sender@example.com
-Subject: Re: Original Subject
-In-Reply-To: <original-message-id>
-
-Your reply here.
-EOF
-```
-
-Reply-all (interactive — needs $EDITOR, use template approach above instead):
-
-```bash
-himalaya message reply 42 --all
-```
+Reply-all: add `--all` (`-A`). `--posting-style top|bottom|none` controls quoting. `--send` also flags the source `answered` (not on Gmail or Graph).
 
 ### Forward an Email
 
 ```bash
-# Get forward template and pipe with modifications
-himalaya template forward 42 | sed 's/^To:.*/To: newrecipient@example.com/' | himalaya template send
+himalaya message forward 42 --to newrecipient@example.com --body "FYI"          # preview
+himalaya message forward 42 --to newrecipient@example.com --body "FYI" --send   # after confirmation
 ```
+
+The source's attachments are included; `--no-attachments` leaves them out.
 
 ### Write a New Email
 
-**Non-interactive (use this from Hermes)** — pipe the message via stdin:
-
 ```bash
-cat << 'EOF' | himalaya template send
-From: you@example.com
-To: recipient@example.com
-Subject: Test Message
-
-Hello from Himalaya!
-EOF
+himalaya message compose --to recipient@example.com --subject "Test" --body "Hello from Himalaya!"          # preview
+himalaya message compose --to recipient@example.com --subject "Test" --body "Hello from Himalaya!" --send   # after confirmation
 ```
 
-Or with headers flag:
-
-```bash
-himalaya message write -H "To:recipient@example.com" -H "Subject:Test" "Message body here"
-```
-
-Note: `himalaya message write` without piped input opens `$EDITOR`. This works with `pty=true` + background mode, but piping is simpler and more reliable.
+Also: `--cc`, `--bcc`, `--from`, `--body-file PATH`, `--attach PATH` (repeatable), `--save drafts` (save a draft instead of printing). To send a ready-made RFC 5322 message (file path, inline, or piped stdin) use `himalaya message send <file>`. See `references/message-composition.md`.
 
 ### Move/Copy Emails
 
-Move to folder:
+Target mailbox in `--to`, source in `--from` (inbox when omitted), ids positional:
 
 ```bash
-himalaya message move 42 "Archive"
-```
-
-Copy to folder:
-
-```bash
-himalaya message copy 42 "Important"
+himalaya message move --to Archive 42
+himalaya message move --from sent --to Archive 42 43
+himalaya message copy --to Important 42
 ```
 
 ### Delete an Email
 
 ```bash
-himalaya message delete 42
+himalaya message delete 42            # moves to the trash; permanent if already in the trash
+himalaya message delete -m trash 42   # permanent removal
 ```
+
+The trash comes from `mailbox.alias.trash`, else the backend's trash role; with neither, delete fails with `capability-missing` before touching anything.
 
 ### Manage Flags
 
-Add flag:
+Flags go in `--flag` / `-f` (one value per occurrence), ids are positional:
 
 ```bash
-himalaya flag add 42 --flag seen
+himalaya flag add --flag seen 42 43
+himalaya flag remove --flag seen 42
+himalaya flag add -f seen -f flagged 42
 ```
 
-Remove flag:
-
-```bash
-himalaya flag remove 42 --flag seen
-```
+Flags: `seen`, `answered`, `flagged`, `draft`, `important`, `junk`.
 
 ## Multiple Accounts
 
-List accounts:
-
 ```bash
-himalaya account list
+himalaya account list             # configured accounts and their backends
+himalaya account check            # test every backend of the default account
+himalaya -a work envelope list    # run on the account named "work"
 ```
 
-Use a specific account:
-
-```bash
-himalaya --account work envelope list
-```
+`-a default` names an account literally called `default`; omit `-a` to use the account marked `default = true`.
 
 ## Attachments
 
-Save attachments from a message:
-
 ```bash
-himalaya attachment download 42
+himalaya attachment list 42                         # part ids, names, sizes
+himalaya attachment download 42                     # all attachments, to downloads-dir
+himalaya attachment download 42 3                   # only part 3
+himalaya attachment download 42 --dir ~/Downloads   # to a specific directory
+himalaya attachment download 42 3 --stdout          # one part's bytes to stdout
 ```
 
-Save to specific directory:
-
-```bash
-himalaya attachment download 42 --dir ~/Downloads
-```
+Inline parts are skipped unless `--inline` is passed. Files are created mode 0600 and never overwrite an existing file.
 
 ## Output Formats
 
-Most commands support `--output` for structured output:
+Plain text by default; `--json` on every command (a global flag, replacing 1.x `--output json`):
 
 ```bash
-himalaya envelope list --output json
-himalaya envelope list --output plain
+himalaya envelope list --json | jq -r '.envelopes[] | [.id, .from[0].email, .subject] | @tsv'
 ```
 
 ## Debugging
 
-Enable debug logging:
-
 ```bash
-RUST_LOG=debug himalaya envelope list
+himalaya --log-level <LEVEL> envelope list    # replaces 1.x --debug / --trace
+himalaya account check                        # per-backend ok/error and TLS
+himalaya account capability                   # what the account's backends support
 ```
 
-Full trace with backtrace:
+## Upgrading from 1.x
 
-```bash
-RUST_LOG=trace RUST_BACKTRACE=1 himalaya envelope list
-```
+| 1.x | v3 |
+| --- | --- |
+| `himalaya account configure` | removed; edit `config.toml`, then `account check` |
+| `folder list`, `--folder` / `-f` | `mailbox list`, `--mailbox` / `-m` |
+| `envelope list from x subject y` | `envelope search from:x subject:y` |
+| `template send`, `message write` (editor) | `message send`, `message compose` (flags; `write` is now its alias) |
+| `template reply` / `template forward` | `message reply` / `message forward` (flags) |
+| `message move Archive 42` | `message move --to Archive 42` |
+| `message export 42 --full` | `message read 42 --raw` |
+| `attachment download --downloads-dir` | `attachment download --dir` |
+| `--output json` | `--json` |
+| `backend.*`, `folder.aliases.*` config | `imap.*` / `smtp.*`, `mailbox.alias.*` |
 
 ## Tips
 
-- Use `himalaya --help` or `himalaya <command> --help` for detailed usage.
-- Message IDs are relative to the current folder; re-list after folder changes.
-- For composing rich emails with attachments, use MML syntax (see `references/message-composition.md`).
-- Store passwords securely using `pass`, system keyring, or a command that outputs the password.
+- Use `himalaya --help` or `himalaya <command> --help`; each documents its flags, exit codes and JSON output.
+- Message ids are relative to the mailbox. On JMAP, Gmail and Graph, read/reply/forward/attachment commands fail `message-not-found` unless `-m` names the mailbox holding the message (e.g. `-m sent`).
+- On a pimdir account, mailboxes are collection ids: `-m imap/INBOX` (since v2.2.1). Set `mailbox.alias.inbox = "imap/INBOX"` to stop typing it.
+- For multipart/HTML or signed/encrypted mail, compose with the separate `mml` tool and pipe into `himalaya message send` (see `references/message-composition.md`).
+- Store passwords as a command that prints them (`password.command`); the keyring integration and built-in OAuth were removed in v2.

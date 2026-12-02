@@ -6,16 +6,6 @@
       "reason": "False positive. '<!-- SYSTEM_BOUNDARY -->' is a placeholder in an SVG use-case template; the rm lines only delete the skill's own /tmp test PNGs; --no-validate is its own CLI flag.",
       "reviewed_at": "2026-12-01"
     },
-    "domain/notebooklm": {
-      "max_score": 80,
-      "reason": "Accepted. The rm resets the skill's own library.json under ~/.claude/skills/notebooklm/data; the subprocess call runs the skill's bundled scripts.",
-      "reviewed_at": "2026-12-01"
-    },
-    "domain/airtable": {
-      "max_score": 76,
-      "reason": "False positive. curl calls to api.airtable.com with the user's own access token are the skill's purpose.",
-      "reviewed_at": "2026-12-01"
-    },
     "mlops/segment-anything": {
       "max_score": 67,
       "reason": "False positive. The hidden comments are ascii-guard linter directives; pip install git+https is the upstream install method.",
