@@ -14,7 +14,8 @@ function buildContext(skillContent, referenceContents) {
 }
 
 function cliName(cli) {
-  return path.basename(cli).toLowerCase().replace(/\.(exe|cmd|bat|com)$/, '');
+  // win32.basename splits on both / and \ on every platform.
+  return path.win32.basename(cli).toLowerCase().replace(/\.(exe|cmd|bat|com)$/, '');
 }
 
 // The skill context always goes to the CLI's stdin; the user's own args are
