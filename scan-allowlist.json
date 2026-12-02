@@ -6,6 +6,11 @@
       "reason": "False positive. '<!-- SYSTEM_BOUNDARY -->' is a placeholder in an SVG use-case template; the rm lines only delete the skill's own /tmp test PNGs; --no-validate is its own CLI flag.",
       "reviewed_at": "2026-12-01"
     },
+    "design/core/impeccable": {
+      "max_score": 100,
+      "reason": "Owner accepted 2026-12-02. Upstream pbakaus/impeccable v4.13.0 (trusted source). Findings: localhost fetches in scripts/live-browser.js (live mode), restrictions misread as anti-refusal, hook install that only runs on /impeccable hooks on with recorded consent, unpinned npx impeccable. Engine launcher pins 0.1.34 and verifies sha256. At 100 this entry no longer gates future changes.",
+      "reviewed_at": "2026-12-02"
+    },
     "domain/ascii-video": {
       "max_score": 53,
       "reason": "False positive. analysis-evasion hits are scanner parse limits on references/effects.md and architecture.md; the POST to api.elevenlabs.io is the skill's own text-to-speech step.",
