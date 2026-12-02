@@ -25,18 +25,18 @@ Generate `.excalidraw` files for architecture diagrams, flowcharts, sequence dia
 
 1. **Load this skill** (you already did)
 2. **Write the elements JSON** -- an array of Excalidraw element objects
-3. **Save the file** using `write_file` to create a `.excalidraw` file
-4. **Optionally upload** for a shareable link using `scripts/upload.py` via `terminal`
+3. **Save the file** as `<name>.excalidraw`
+4. **Tell the user how to open it** (see below)
 
 ### Saving a Diagram
 
-Wrap your elements array in the standard `.excalidraw` envelope and save with `write_file`:
+Wrap your elements array in the standard `.excalidraw` envelope and write it to disk:
 
 ```json
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "hermes-agent",
+  "source": "https://excalidraw.com",
   "elements": [ ...your elements array here... ],
   "appState": {
     "viewBackgroundColor": "#ffffff"
@@ -46,15 +46,12 @@ Wrap your elements array in the standard `.excalidraw` envelope and save with `w
 
 Save to any path, e.g. `~/diagrams/my_diagram.excalidraw`.
 
-### Uploading for a Shareable Link
+### Opening and Sharing
 
-Run the upload script (located in this skill's `scripts/` directory) via terminal:
-
-```bash
-python skills/diagramming/excalidraw/scripts/upload.py ~/diagrams/my_diagram.excalidraw
-```
-
-This uploads to excalidraw.com (no account needed) and prints a shareable URL. Requires the `cryptography` pip package (`pip install cryptography`).
+The user can open the file at https://excalidraw.com (menu → Open), in the Excalidraw
+VS Code extension, or in Obsidian's Excalidraw plugin. To get a shareable link they can
+use excalidraw.com's own Share → Shareable link. Do not upload a diagram to any service
+yourself: that publishes it.
 
 ---
 

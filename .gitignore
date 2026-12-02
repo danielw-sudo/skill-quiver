@@ -3,7 +3,7 @@ _sources/
 _archived/
 
 # WIP / local-only docs
-AUDIT.md
+/AUDIT.md
 DEVLOG.md
 DEVLOG_ARCHIVE.md
 doc/

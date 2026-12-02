@@ -19,10 +19,10 @@ npm install -g skill-quiver
 ```
 
 ```bash
-quiver list                        # Browse all 185 skills by category
+quiver list                        # Browse all skills by category
 quiver search tdd                  # Fuzzy search by name, category, or description
 quiver draw tdd-workflow           # Output skill to stdout — pipe to any AI tool
-quiver install fe-design           # Copy skill to .claude/skills/
+quiver install impeccable          # Copy skill to .claude/skills/
 quiver info backend-architect      # Show skill details
 quiver inject tdd codex exec "write tests for auth.ts"  # Inject into any CLI
 ```
@@ -78,9 +78,8 @@ cat $QUIVER_PATH/MANIFEST.md
 | `code/tools/` | Hands-on execution tools — frontend, migrations, optimization |
 | `test/` | TDD, verification, regression, E2E, accessibility, API testing |
 | `ship/` | Deployment, Docker, DevOps automation |
-| `design/core/` | Design principles, context setup, diagram generation |
-| `design/verbs/` | Design actions — animate, colorize, distill, bolder, etc. |
-| `design/quality/` | Design review — audit, critique, polish, typeset, etc. |
+| `design/core/` | Design system and craft (impeccable: audit, critique, polish, animate, typeset…), DESIGN.md, diagrams |
+| `design/verbs/` | Standalone design actions — sketch |
 | `prompt/` | Content creation, research, prompt optimization |
 | `ops/` | LLM cost management, agent ops, context management |
 | `review/` | Code review, security review, skill safety scanning |

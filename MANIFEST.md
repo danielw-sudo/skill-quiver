@@ -46,40 +46,17 @@ Machine-readable index of all skills. Use for routing, search, and install decis
 
 | Name | Type | Weight | Path | Description |
 |------|------|--------|------|-------------|
-| architecture-diagram | reference | standard | design/core/architecture-diagram/ | Dark-themed SVG architecture/cloud/infra diagrams as HTML. |
-| claude-design | reference | heavy | design/core/claude-design/ | Design one-off HTML artifacts (landing, deck, prototype). |
+| claude-design | reference | standard | design/core/claude-design/ | Design one-off HTML artifacts (landing, deck, prototype). |
 | design-md | reference | standard | design/core/design-md/ | Author/validate/export Google's DESIGN.md token spec files. |
 | excalidraw | reference | standard | design/core/excalidraw/ | Hand-drawn Excalidraw JSON diagrams (arch, flow, seq). |
-| fe-design | reference | standard | design/core/fe-design/ | Create distinctive, production-grade frontend interfaces with high design qualit… |
-| fireworks-tech-graph | reference | heavy | design/core/fireworks-tech-graph/ | Use when the user wants to create any technical diagram - architecture, data flo… |
-| impeccable | setup | light | design/core/impeccable/ | One-time setup that gathers design context for your project and saves it to your… |
-| popular-web-designs | reference | standard | design/core/popular-web-designs/ | 54 real design systems (Stripe, Linear, Vercel) as HTML/CSS. |
-
-## design/quality/
-
-| Name | Type | Weight | Path | Description |
-|------|------|--------|------|-------------|
-| audit | execution | standard | design/quality/audit/ | Perform comprehensive audit of interface quality across accessibility, performan… |
-| critique | execution | standard | design/quality/critique/ | Evaluate design effectiveness from a UX perspective. Assesses visual hierarchy, … |
-| norm | execution | light | design/quality/norm/ | Normalize design to match your design system and ensure consistency |
-| onboard | execution | heavy | design/quality/onboard/ | Design or improve onboarding flows, empty states, and first-time user experience… |
-| overdrive | execution | standard | design/quality/overdrive/ | Push interfaces past conventional limits with technically ambitious implementati… |
-| polish | execution | standard | design/quality/polish/ | Final quality pass before shipping. Fixes alignment, spacing, consistency, and d… |
-| quieter | execution | standard | design/quality/quieter/ | Tone down overly bold or visually aggressive designs. Reduces intensity while ma… |
-| typeset | execution | standard | design/quality/typeset/ | Improve typography by fixing font choices, hierarchy, sizing, weight consistency… |
+| fireworks-tech-graph | reference | standard | design/core/fireworks-tech-graph/ | Use when the user wants to create any technical diagram - architecture, data flo… |
+| impeccable | execution | standard | design/core/impeccable/ | Design, redesign, critique, audit, polish or animate a frontend (websites, landi… |
+| popular-web-designs | reference | heavy | design/core/popular-web-designs/ | 83 real design systems (Stripe, Linear, Vercel) in DESIGN.md format, for on-bran… |
 
 ## design/verbs/
 
 | Name | Type | Weight | Path | Description |
 |------|------|--------|------|-------------|
-| adapt | execution | standard | design/verbs/adapt/ | Adapt designs to work across different screen sizes, devices, contexts, or platf… |
-| animate | execution | standard | design/verbs/animate/ | Review a feature and enhance it with purposeful animations, micro-interactions, … |
-| arrange | execution | standard | design/verbs/arrange/ | Improve layout, spacing, and visual rhythm. Fixes monotonous grids, inconsistent… |
-| bolder | execution | standard | design/verbs/bolder/ | Amplify safe or boring designs to make them more visually interesting and stimul… |
-| clarify | execution | standard | design/verbs/clarify/ | Improve unclear UX copy, error messages, microcopy, labels, and instructions. Ma… |
-| colorize | execution | standard | design/verbs/colorize/ | Add strategic color to features that are too monochromatic or lack visual intere… |
-| delight | execution | heavy | design/verbs/delight/ | Add moments of joy, personality, and unexpected touches that make interfaces mem… |
-| distill | execution | standard | design/verbs/distill/ | Strip designs to their essence by removing unnecessary complexity. Great design … |
 | sketch | reference | standard | design/verbs/sketch/ | Throwaway HTML mockups: 2-3 design variants to compare. |
 
 ## domain/

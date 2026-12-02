@@ -84,12 +84,6 @@
     "missing-source",
     "missing-trigger"
   ],
-  "design/core/architecture-diagram": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-type"
-  ],
   "design/core/claude-design": [
     "missing-category",
     "missing-model",
@@ -108,123 +102,17 @@
     "missing-source",
     "missing-type"
   ],
-  "design/core/fe-design": [
-    "missing-category",
-    "missing-model",
-    "missing-source"
-  ],
   "design/core/fireworks-tech-graph": [
     "missing-category",
     "missing-model",
     "missing-source",
     "missing-type"
   ],
-  "design/core/impeccable": [
-    "missing-category",
-    "missing-model",
-    "missing-source"
-  ],
   "design/core/popular-web-designs": [
     "missing-category",
     "missing-model",
     "missing-source",
     "missing-type"
-  ],
-  "design/quality/audit": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/quality/critique": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/quality/norm": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/quality/onboard": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/quality/overdrive": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/quality/polish": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/quality/quieter": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/quality/typeset": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/verbs/adapt": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/verbs/animate": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/verbs/arrange": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/verbs/bolder": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/verbs/clarify": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/verbs/colorize": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/verbs/delight": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
-  ],
-  "design/verbs/distill": [
-    "missing-category",
-    "missing-model",
-    "missing-source",
-    "missing-trigger"
   ],
   "design/verbs/sketch": [
     "missing-category",

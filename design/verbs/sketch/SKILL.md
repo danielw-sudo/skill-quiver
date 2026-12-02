@@ -20,12 +20,8 @@ Load this when the user says things like "sketch this screen", "show me what X c
 
 - User wants a production component — use `claude-design` or build it properly
 - User wants a polished one-off HTML artifact (landing page, deck) — `claude-design`
-- User wants a diagram — `excalidraw`, `architecture-diagram`
+- User wants a diagram — `excalidraw`, `fireworks-tech-graph`
 - The design is already locked — just build it
-
-## If the user has the full GSD system installed
-
-If `gsd-sketch` shows up as a sibling skill (installed via `npx get-shit-done-cc --hermes`), prefer **`gsd-sketch`** for the full workflow: persistent `.planning/sketches/` with MANIFEST, frontier mode analysis, consistency audits across past sketches, and integration with the rest of GSD. This skill is the lightweight standalone version — one-off sketching without the state machinery.
 
 ## Core method
 
@@ -84,14 +80,7 @@ Each variant is a **single self-contained HTML file**:
 
 Open it in a browser. If it looks broken, fix it before showing the user.
 
-**Verify variants visually — use Hermes' browser tools.** Don't just write HTML and hope it renders; load each variant and look at it:
-
-```
-browser_navigate(url="file:///absolute/path/to/sketches/001-calm-editorial/index.html")
-browser_vision(question="Does this layout look clean and readable? Any visible bugs (overlapping text, unstyled elements, broken images)?")
-```
-
-`browser_vision` returns an AI description of what's actually on the page plus a screenshot path — catches layout bugs that pure source inspection misses (e.g. a font import that silently failed, a flex container that collapsed). Fix and re-navigate until each variant looks right.
+**Verify variants visually.** Don't just write HTML and hope it renders: open each variant in a browser (file:///absolute/path/to/sketches/001-calm-editorial/index.html), take a screenshot and look at it. Check for overlapping text, unstyled elements, broken images, a font import that silently failed, or a flex container that collapsed — bugs that source inspection misses. Fix and reload until each variant looks right.
 
 **Default CSS reset + system font stack** for fast starts:
 
@@ -154,6 +143,8 @@ Let the user pick a winner, or combine two into a hybrid, or ask for another rou
 
 ## Theming (when the project has a visual identity)
 
+If the project has a DESIGN.md, read its tokens (see design/core/design-md). For a full design-system pass on the winning variant, hand off to design/core/impeccable.
+
 If the user has an existing theme (colors, fonts, tokens), put shared tokens in `sketches/themes/tokens.css` and `@import` them in each variant. Keep tokens minimal:
 
 ```css
@@ -195,23 +186,19 @@ Propose 2-4 named candidates. Let the user pick.
 
 ## Output
 
-- Create `sketches/` (or `.planning/sketches/` if the user is using GSD conventions) in the repo root
+- Create `sketches/` in the repo root
 - One subdir per variant: `NNN-stance-name/index.html` + `README.md`
 - Tell the user how to open them: `open sketches/001-calm-editorial/index.html` on macOS, `xdg-open` on Linux, `start` on Windows
 - Keep variants disposable — a sketch that you felt the need to preserve should be promoted into real project code, not curated as an asset
 
 **Typical tool sequence for one variant:**
 
-```
-terminal("mkdir -p sketches/001-calm-editorial")
-write_file("sketches/001-calm-editorial/index.html", "<!doctype html>...")
-write_file("sketches/001-calm-editorial/README.md", "## Variant: Calm editorial\n...")
-browser_navigate(url="file://$(pwd)/sketches/001-calm-editorial/index.html")
-browser_vision(question="How does this look? Any obvious layout issues?")
-```
+1. Create `sketches/001-calm-editorial/`
+2. Write `index.html` (the variant) and `README.md` ("## Variant: Calm editorial" plus its rationale)
+3. Open `file://<abs path>/sketches/001-calm-editorial/index.html` in a browser, screenshot it, and check for layout issues
 
 Repeat for each variant, then present the comparison table.
 
 ## Attribution
 
-Adapted from the GSD (Get Shit Done) project's `/gsd-sketch` workflow — MIT © 2025 Lex Christopherson ([gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done)). The full GSD system ships persistent sketch state, theme/variant pattern references, and consistency-audit workflows; install with `npx get-shit-done-cc --hermes --global`.
+Adapted from the GSD (Get Shit Done) project's `/gsd-sketch` workflow — MIT © 2025 Lex Christopherson ([gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done)). The full GSD system ships persistent sketch state, theme/variant pattern references, and consistency-audit workflows.
