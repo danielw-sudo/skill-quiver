@@ -1,6 +1,7 @@
 'use strict';
 
-const { spawn } = require('child_process');
+const path = require('path');
+const { runCommand } = require('./spawn.js');
 
 function buildContext(skillContent, referenceContents) {
   let ctx = skillContent;
@@ -12,49 +13,27 @@ function buildContext(skillContent, referenceContents) {
   return ctx;
 }
 
+function cliName(cli) {
+  return path.basename(cli).toLowerCase().replace(/\.(exe|cmd|bat|com)$/, '');
+}
+
+// The skill context always goes to the CLI's stdin; the user's own args are
+// passed through unchanged. Skill text never touches a command line.
+//   codex exec [args] [prompt]  stdin read as prompt, or appended as <stdin>
+//   gemini [args] [prompt]      stdin prepended to the prompt
+//   claude [args] -p [prompt]   stdin read as piped context (-p added if missing)
+//   anything else               context written to stdin, args unchanged
+function planInjection(cli, cliArgs) {
+  const args = [...cliArgs];
+  if (cliName(cli) === 'claude' && !args.includes('-p') && !args.includes('--print')) {
+    args.push('-p');
+  }
+  return { command: cli, args };
+}
+
 function injectAndRun(cli, cliArgs, context) {
-  const cmd = cli.toLowerCase();
-
-  if (cmd === 'codex' || cmd.endsWith('/codex')) {
-    const lastIdx = cliArgs.length - 1;
-    if (lastIdx >= 0) {
-      cliArgs[lastIdx] = `${context}\n\n---\n\n${cliArgs[lastIdx]}`;
-    } else {
-      cliArgs.push(context);
-    }
-    return run(cli, cliArgs);
-  }
-
-  if (cmd === 'gemini' || cmd.endsWith('/gemini')) {
-    const lastIdx = cliArgs.length - 1;
-    if (lastIdx >= 0) {
-      cliArgs[lastIdx] = `${context}\n\n---\n\n${cliArgs[lastIdx]}`;
-    } else {
-      cliArgs.push(context);
-    }
-    return run(cli, cliArgs);
-  }
-
-  if (cmd === 'claude' || cmd.endsWith('/claude')) {
-    return run(cli, ['-p', `${context}\n\n---\n\n${cliArgs.join(' ')}`]);
-  }
-
-  process.stdout.write(context + '\n\n---\n\n');
-  return run(cli, cliArgs);
+  const { command, args } = planInjection(cli, cliArgs);
+  return runCommand(command, args, { input: context });
 }
 
-function run(command, args) {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
-      stdio: 'inherit',
-      shell: process.platform === 'win32'
-    });
-    child.on('close', code => {
-      if (code === 0) resolve();
-      else reject(new Error(`${command} exited with code ${code}`));
-    });
-    child.on('error', reject);
-  });
-}
-
-module.exports = { buildContext, injectAndRun };
+module.exports = { buildContext, planInjection, injectAndRun };

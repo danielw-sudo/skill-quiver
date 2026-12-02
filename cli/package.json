@@ -5,6 +5,9 @@
   "bin": {
     "quiver": "bin/quiver.js"
   },
+  "scripts": {
+    "test": "node --test"
+  },
   "files": [
     "bin/",
     "lib/"
