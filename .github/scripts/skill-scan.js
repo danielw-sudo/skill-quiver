@@ -8,6 +8,11 @@
 //   score <= 25  PASS
 // A scanner error or missing report also fails the job.
 //
+// scan-allowlist.json records rejects a human has reviewed and accepted:
+//   { "skills": { "<skill dir>": { "max_score": 76, "reason": "...", "reviewed_at": "YYYY-MM-DD" } } }
+// A REJECT at or below max_score becomes ACCEPTED (passes, noted in the
+// summary); a score above it fails again, so a riskier edit gets re-reviewed.
+//
 // Usage:
 //   node .github/scripts/skill-scan.js --changed <file-with-changed-paths>
 //   node .github/scripts/skill-scan.js --all
@@ -24,6 +29,41 @@ const { EXCLUDE_DIRS, listSkillFiles } = require('../../cli/lib/repo.js');
 
 const REJECT_ABOVE = 50; // SkillSpector's own RISK_THRESHOLD (scan_policy.py)
 const REVIEW_ABOVE = 25;
+const ALLOWLIST_FILE = 'scan-allowlist.json';
+const ISO_DATE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+
+// Returns { entries, problems }. A malformed file is reported, never ignored.
+function loadAllowlist(root) {
+  const file = path.join(root, ALLOWLIST_FILE);
+  if (!fs.existsSync(file)) return { entries: {}, problems: [] };
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {
+    return { entries: {}, problems: [`${ALLOWLIST_FILE}: ${e.message}`] };
+  }
+  const entries = {};
+  const problems = [];
+  for (const [dir, e] of Object.entries((data && data.skills) || {})) {
+    const ok = e && Number.isFinite(e.max_score) && e.max_score >= 0 && e.max_score <= 100
+      && typeof e.reason === 'string' && e.reason.trim() !== ''
+      && ISO_DATE.test(e.reviewed_at || '');
+    if (ok) entries[dir] = e;
+    else problems.push(`${ALLOWLIST_FILE}: entry "${dir}" needs max_score (0-100), reason and reviewed_at (YYYY-MM-DD)`);
+  }
+  return { entries, problems };
+}
+
+function applyAllowlist(result, entry) {
+  if (!entry || result.verdict === 'ERROR') return result;
+  if (result.verdict !== 'REJECT') {
+    return { ...result, detail: `allowlisted (≤ ${entry.max_score}) but now scores ${result.score}; entry can be removed` };
+  }
+  if (result.score <= entry.max_score) {
+    return { ...result, verdict: 'ACCEPTED', detail: `reviewed ${entry.reviewed_at}, accepted ≤ ${entry.max_score}: ${entry.reason}` };
+  }
+  return { ...result, detail: `score rose above the accepted ${entry.max_score} (reviewed ${entry.reviewed_at}); re-review` };
+}
 
 // Map changed file paths to the skill directories that contain them.
 function skillDirsFor(root, files) {
@@ -80,7 +120,7 @@ function scanOne(root, dir, { cmd, outDir, llm }) {
 }
 
 function summarize(results, { llm }) {
-  const icon = { PASS: '✅', REVIEW: '⚠️', REJECT: '❌', ERROR: '💥' };
+  const icon = { PASS: '✅', REVIEW: '⚠️', REJECT: '❌', ERROR: '💥', ACCEPTED: '☑️' };
   const lines = [
     '## Skill security scan (SkillSpector)',
     '',
@@ -89,7 +129,7 @@ function summarize(results, { llm }) {
     '| Skill | Verdict | Score | Severity | Findings | Note |',
     '|---|---|---|---|---|---|',
   ];
-  const order = { ERROR: 0, REJECT: 1, REVIEW: 2, PASS: 3 };
+  const order = { ERROR: 0, REJECT: 1, REVIEW: 2, ACCEPTED: 3, PASS: 4 };
   for (const r of [...results].sort((a, b) => order[a.verdict] - order[b.verdict] || (b.score || 0) - (a.score || 0))) {
     lines.push(`| \`${r.dir}\` | ${icon[r.verdict]} ${r.verdict} | ${r.score ?? '–'} | ${r.severity ?? '–'} | ${r.findings ?? '–'} | ${(r.detail || '').replace(/\|/g, '\\|')} |`);
   }
@@ -117,16 +157,24 @@ function main(argv) {
   const outDir = path.resolve(process.env.SCAN_OUT_DIR || 'scan-reports');
   fs.mkdirSync(outDir, { recursive: true });
   const llm = !!process.env.ANTHROPIC_API_KEY;
+  const allow = loadAllowlist(root);
+  for (const p of allow.problems) console.log(`::error file=${ALLOWLIST_FILE}::${p}`);
+  if (argv[0] === '--all') {
+    for (const dir of Object.keys(allow.entries)) {
+      if (!dirs.includes(dir)) console.log(`::warning file=${ALLOWLIST_FILE}::entry "${dir}" matches no skill; remove it`);
+    }
+  }
 
   const results = [];
   for (const dir of dirs) {
-    const r = scanOne(root, dir, { cmd, outDir, llm });
+    const r = applyAllowlist(scanOne(root, dir, { cmd, outDir, llm }), allow.entries[dir]);
     results.push(r);
     console.log(`${r.verdict.padEnd(6)} ${String(r.score ?? '-').padStart(3)}  ${dir}${r.detail ? '  ' + r.detail : ''}`);
     const file = `${dir}/SKILL.md`;
     if (r.verdict === 'REJECT') console.log(`::error file=${file}::SkillSpector risk score ${r.score} > ${REJECT_ABOVE} — reject`);
     if (r.verdict === 'REVIEW') console.log(`::warning file=${file}::SkillSpector risk score ${r.score} (26–50) — needs human review`);
     if (r.verdict === 'ERROR') console.log(`::error file=${file}::SkillSpector scan failed: ${r.detail}`);
+    if (r.verdict === 'ACCEPTED') console.log(`::notice file=${file}::score ${r.score} accepted via ${ALLOWLIST_FILE}`);
   }
 
   const md = summarize(results, { llm });
@@ -134,10 +182,11 @@ function main(argv) {
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
 
   const failed = results.filter(r => r.verdict === 'REJECT' || r.verdict === 'ERROR');
-  console.log(`\n${results.length} scanned: ${failed.length} failing, ${results.filter(r => r.verdict === 'REVIEW').length} for review.`);
-  return failed.length ? 1 : 0;
+  const count = v => results.filter(r => r.verdict === v).length;
+  console.log(`\n${results.length} scanned: ${failed.length} failing, ${count('REVIEW')} for review, ${count('ACCEPTED')} accepted via allowlist.`);
+  return failed.length || allow.problems.length ? 1 : 0;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { skillDirsFor, allSkillDirs, classify, scanOne, summarize, main };
+module.exports = { skillDirsFor, allSkillDirs, classify, scanOne, summarize, main, loadAllowlist, applyAllowlist };

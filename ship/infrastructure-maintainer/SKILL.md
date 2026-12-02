@@ -393,10 +393,23 @@ cleanup_old_backups() {
     # Local cleanup
     find "$BACKUP_ROOT" -name "*.gpg" -mtime +$RETENTION_DAYS -delete
     
-    # S3 cleanup (lifecycle policy should handle this, but double-check)
-    aws s3api list-objects-v2 --bucket "$S3_BUCKET" \
-        --query "Contents[?LastModified<='$(date -d "$RETENTION_DAYS days ago" -u +%Y-%m-%dT%H:%M:%SZ)'].Key" \
-        --output text | xargs -r -n1 aws s3 rm "s3://$S3_BUCKET/"
+    # S3 cleanup (lifecycle policy should handle this, but double-check).
+    # Dry run by default: lists what would be deleted. Deleting needs CONFIRM_S3_DELETE=yes.
+    local cutoff old_keys
+    cutoff=$(date -d "$RETENTION_DAYS days ago" -u +%Y-%m-%dT%H:%M:%SZ)
+    old_keys=$(aws s3api list-objects-v2 --bucket "$S3_BUCKET" \
+        --query "Contents[?LastModified<='$cutoff'].Key" --output text)
+    if [ -z "$old_keys" ] || [ "$old_keys" = "None" ]; then
+        log "No S3 backups older than $RETENTION_DAYS days"
+    elif [ "${CONFIRM_S3_DELETE:-no}" = "yes" ]; then
+        # --output text separates keys with tabs; delete one full object path at a time
+        printf '%s\n' "$old_keys" | tr '\t' '\n' | while IFS= read -r key; do
+            [ -n "$key" ] && aws s3 rm "s3://$S3_BUCKET/$key"
+        done
+    else
+        log "Dry run: would delete from s3://$S3_BUCKET: $(printf '%s' "$old_keys" | tr '\t' ' ')"
+        log "Re-run with CONFIRM_S3_DELETE=yes to delete them"
+    fi
     
     log "Cleanup completed"
 }

@@ -35,13 +35,18 @@ Talk to Notion two ways. Same integration token works for both — pick by what'
 ### 2. Install `ntn` (preferred path on macOS / Linux)
 
 ```bash
-# Recommended
-curl -fsSL https://ntn.dev | bash
-
-# Or via npm (needs Node 22+, npm 10+)
+# Recommended: npm (needs Node 22+, npm 10+), a versioned package from the npm registry
 npm install --global ntn
 
 ntn --version    # verify
+```
+
+If npm isn't an option, the official install script also works, but never pipe it
+straight into a shell. Download it, read it, and get the user's OK before running it:
+```bash
+curl -fsSL https://ntn.dev -o /tmp/ntn-install.sh
+cat /tmp/ntn-install.sh          # review what it does, show the user
+bash /tmp/ntn-install.sh         # only after the user approves
 ```
 
 **Skip `ntn login` — use the integration token instead.** This works headlessly, no browser needed:

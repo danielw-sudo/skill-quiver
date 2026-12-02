@@ -120,3 +120,42 @@ test('main: exit 1 on a reject, 0 when only review/pass, summary written', () =>
     Object.assign(process.env, env);
   }
 });
+
+test('allowlist: valid entries load, malformed ones are reported', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'quiver-allow-'));
+  assert.deepEqual(gate.loadAllowlist(root), { entries: {}, problems: [] });
+
+  fs.writeFileSync(path.join(root, 'scan-allowlist.json'), JSON.stringify({ skills: {
+    'a/good': { max_score: 60, reason: 'reviewed', reviewed_at: '2026-12-01' },
+    'a/no-reason': { max_score: 60, reason: ' ', reviewed_at: '2026-12-01' },
+    'a/bad-score': { max_score: 120, reason: 'x', reviewed_at: '2026-12-01' },
+    'a/bad-date': { max_score: 60, reason: 'x', reviewed_at: 'yesterday' },
+  } }));
+  const r = gate.loadAllowlist(root);
+  assert.deepEqual(Object.keys(r.entries), ['a/good']);
+  assert.equal(r.problems.length, 3);
+
+  fs.writeFileSync(path.join(root, 'scan-allowlist.json'), '{ not json');
+  assert.equal(gate.loadAllowlist(root).problems.length, 1);
+});
+
+test('allowlist: accepts a reviewed score, fails again if it rises', () => {
+  const entry = { max_score: 60, reason: 'auth skill', reviewed_at: '2026-12-01' };
+  const reject = s => ({ dir: 'x', verdict: 'REJECT', score: s });
+  assert.equal(gate.applyAllowlist(reject(60), entry).verdict, 'ACCEPTED');
+  const rose = gate.applyAllowlist(reject(61), entry);
+  assert.equal(rose.verdict, 'REJECT');
+  assert.match(rose.detail, /rose above the accepted 60/);
+  assert.equal(gate.applyAllowlist(reject(70), undefined).verdict, 'REJECT');
+  const lower = gate.applyAllowlist({ dir: 'x', verdict: 'PASS', score: 10 }, entry);
+  assert.equal(lower.verdict, 'PASS');
+  assert.match(lower.detail, /can be removed/);
+  assert.equal(gate.applyAllowlist({ dir: 'x', verdict: 'ERROR', detail: 'd' }, entry).verdict, 'ERROR');
+});
+
+test('allowlist: the committed file is valid and names real skills', () => {
+  const r = gate.loadAllowlist(REPO_ROOT);
+  assert.deepEqual(r.problems, []);
+  const dirs = new Set(gate.allSkillDirs(REPO_ROOT));
+  for (const dir of Object.keys(r.entries)) assert.ok(dirs.has(dir), `${dir} is not a skill`);
+});
