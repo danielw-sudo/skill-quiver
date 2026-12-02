@@ -96,31 +96,20 @@ Scoring: QUALITY (0–3) + FEASIBILITY (0–4) + FRESHNESS (0–3). Threshold �
 2. Process ALL skills — promote (≥7) or log rejection
 3. `rm -rf resources/<name>` after full processing — no repo lingers
 
-**Current pause (2026-06-04):** No new repos until backlog clears (~437 candidates across active sources).
+**Backlog cleared (2026-12-02):** no source repos remain under `resources/`; clone new sources per the steps above.
 
 ## Folder taxonomy
 
 | Folder | Purpose |
 |---|---|
 | `system/` | Skills that operate on the quiver itself: curate, format, quiver-draw, stocktake, onboard-repo, adr, ctx-budget, ctx-audit, instinct, vault-sync |
-| `workbench/` | Experimental/in-progress skills — not in MANIFEST.md |
+| `workbench/` | Support files (hooks, scripts) for indexed skills: instinct, sec-scan, stocktake, compact — not in MANIFEST.md |
 | `vault/` | **GITIGNORED** — private skills, never committed, never indexed |
 | `resources/` | **GITIGNORED** — staging area and source pools |
 | `resources/_incoming/` | Drop candidates here for curation |
 | `resources/_rejected/` | Failed curation, log.md tracks reasons |
 | `resources/_retired/` | Archived promoted skills (never deleted) |
-| `resources/hermes-skills/` | Symlink → `~/.hermes/skills/` |
-| `resources/agy-skills/` | Symlink → `~/agy-workspace/.agents/skills/` |
-| `resources/gemini-skills/` | Symlink → `~/gemini-workspace/agents/` |
-| `resources/everything-claude-code/` | Cloned source repo |
-| `resources/agency-agents/` | Cloned source repo (plain .md format) |
-| `resources/impeccable/` | Cloned source repo |
-| `resources/gsap-skills/` | Cloned source repo |
-| `resources/baoyu-skills/` | Cloned source repo |
-| `resources/ljg-skills/` | Cloned source repo |
-| `resources/mini-max-skills/` | Cloned source repo |
-| `resources/notebooklm-skill/` | Cloned source repo |
-| `resources/fireworks-tech-graph/` | Cloned source repo |
+| `resources/<source>/` | A cloned source repo while it is being curated; removed after |
 
 ## File ownership
 
