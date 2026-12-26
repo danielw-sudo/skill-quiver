@@ -68,6 +68,7 @@ Machine-readable index of all skills. Use for routing, search, and install decis
 | baoyu-comic | reference | heavy | domain/baoyu-comic/ | Knowledge comics (知识漫画): educational, biography, tutorial. |
 | baoyu-infographic | reference | heavy | domain/baoyu-infographic/ | Infographics: 21 layouts x 21 styles (信息图, 可视化). |
 | comfyui | reference | heavy | domain/comfyui/ | Generate images, video, and audio with ComfyUI — install, launch, manage nodes/m… |
+| geo-optimization | execution | standard | domain/geo-optimization/ | Generative Engine Optimization (GEO): get a site found, read correctly and cited… |
 | himalaya | reference | heavy | domain/himalaya/ | Himalaya CLI: IMAP/SMTP email from terminal. |
 | manim-video | reference | heavy | domain/manim-video/ | Manim CE animations: 3Blue1Brown math/algo videos. |
 | maps | reference | standard | domain/maps/ | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM. |

@@ -540,6 +540,20 @@
     "install": "cp $QUIVER_PATH/domain/comfyui/SKILL.md .claude/skills/comfyui/SKILL.md"
   },
   {
+    "id": "domain/geo-optimization",
+    "name": "geo-optimization",
+    "type": "execution",
+    "category": "domain",
+    "description": "Generative Engine Optimization (GEO): get a site found, read correctly and cited by AI search (ChatGPT Search, Google AI Overviews / AI Mode, Perplexity, Claude, Gemini, DeepSeek, 豆包, 元宝). Covers crawler access audit, target-question research, citable content, fixed-question measurement with honest metrics, and the hype to refuse. TRIGGER when: user asks about GEO, AEO, \"AI SEO\", getting cited or recommended by ChatGPT/Perplexity/AI Overviews, llms.txt, AI crawler robots.txt rules, or measuring brand visibility in AI answers.",
+    "weight": "standard",
+    "pairs_with": [],
+    "proven_on": [],
+    "reviewed_at": "2026-12-26",
+    "model_tested": "claude-opus-5-5",
+    "path": "domain/geo-optimization/",
+    "install": "cp $QUIVER_PATH/domain/geo-optimization/SKILL.md .claude/skills/geo-optimization/SKILL.md"
+  },
+  {
     "id": "domain/himalaya",
     "name": "himalaya",
     "type": "reference",
